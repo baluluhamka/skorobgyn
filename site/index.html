@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="dr. Hamka Balulu">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="Skor ObGyn">
+<meta name="theme-color" content="#7a1f4c">
+<title>Kalkulator Skor ObGyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klinis, tenang, presisi — alat hitung di klinik dan kamar operasi
+   IDEA: lembar skoring yang mengisi dirinya sendiri, satu kartu per skor
+   PICTURE: angka hasil besar + skala hidup yang menempel di atas
+   COLOUR and TYPE: putih, plum tua #7a1f4c dominan, koral #ff5a3c penunjuk; Plus Jakarta Sans
+   LAYOUT: kolom tunggal ala ponsel, deret tab geser, tombol pilihan 44px */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf6f8,#140f14);--card:light-dark(#ffffff,#1e171e);--ink:light-dark(#23121b,#f3eaf0);
+--mute:light-dark(#6e5b66,#b4a3ad);--line:light-dark(#ecdfe6,#342833);--pl:light-dark(#7a1f4c,#f08ab8);
+--plsoft:light-dark(#f7e7ef,#3b1f2e);--on:light-dark(#ffffff,#1b0e15);--ac:#ff5a3c;--warn:light-dark(#9a4a00,#ffb36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{max-width:720px;margin:0 auto;padding:12px 16px 10px}
+h1{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--mute)}
+.grp-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:0 16px}
+.grp-nav::-webkit-scrollbar{display:none}
+.grp-nav a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:20px;background:var(--plsoft);font-size:14px;font-weight:800;color:var(--pl);text-decoration:none;white-space:nowrap}
+.grp-nav a[aria-current=true]{background:var(--pl);color:var(--on)}
+.sub-nav{display:flex;gap:4px;margin:0 -16px 10px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sub-nav::-webkit-scrollbar{display:none}
+.sub-nav a{flex:none}
+.sub-nav a{display:flex;align-items:center;min-height:40px;padding:0 12px;font-size:14px;font-weight:700;color:var(--mute);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.sub-nav a[hidden]{display:none}
+.sub-nav a[aria-current=page]{color:var(--pl);border-bottom-color:var(--pl)}
+.tile{background:var(--card);border:1px solid var(--pl);box-shadow:0 0 0 1px var(--pl);border-radius:18px;padding:12px 16px}
+.lab{font-size:13px;font-weight:600;color:var(--mute)}
+.row1{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{display:flex;align-items:baseline;gap:6px}
+.big b{font-size:clamp(34px,10vw,46px);line-height:1.05;font-weight:800;color:var(--pl);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big i{font-style:normal;font-size:15px;color:var(--mute);font-weight:600}
+.stg{font-size:15px;font-weight:700}
+.scale{position:relative;height:24px;margin-top:8px}
+.scale .bar{position:absolute;left:0;right:0;top:4px;height:8px;border-radius:4px;display:flex;overflow:hidden;gap:2px}
+.scale .bar span{flex:1;background:var(--plsoft)}
+.scale .bar span.hit{background:var(--pl)}
+.scale .ptr{position:absolute;top:0;width:3px;height:16px;margin-left:-1.5px;background:var(--ac);border-radius:2px;transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.scale .tk{position:absolute;top:14px;left:0;right:0;display:flex;font-size:10.5px;color:var(--mute);line-height:1.1}
+.scale .tk span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+section[hidden]{display:none}
+h2{font-size:22px;line-height:1.15;margin:24px 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.grp[hidden]{display:none}
+.grp h3{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.grp h3 em{font-style:normal;color:var(--pl);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row+.row{margin-top:12px}
+.rl{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.tg{flex:1 1 0;min-width:68px;min-height:44px;padding:6px 8px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px/1.2 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.seg.col{display:grid;grid-template-columns:minmax(0,1fr)}
+.seg.col button{flex-direction:row;justify-content:space-between;text-align:left;gap:12px;padding:8px 12px}
+.seg.col button small{flex:none}
+.seg button small{font-size:11px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--pl);border-color:var(--pl);color:var(--on)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.85}
+.seg.num button{min-width:44px;padding:6px 2px;font-size:18px;font-weight:800}.seg.num button small{font-size:10.5px;font-weight:600}
+.tgs{display:grid;gap:8px}
+.tg{flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;padding:10px 12px;font-weight:500;line-height:1.35}
+.tg b{flex:none;display:inline-grid;place-items:center;width:34px;height:28px;border-radius:8px;background:var(--plsoft);color:var(--pl);font-size:13px;font-weight:800}
+.tg[aria-pressed=true] b{background:color-mix(in srgb,var(--on) 22%,transparent);color:var(--on)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--pl);flex:none}
+.hint{font-size:13px;color:var(--warn);margin:6px 0 0}
+.side{font-size:13px;font-weight:700;color:var(--pl);margin:14px 0 6px}
+.num-in{display:flex;align-items:center;gap:8px}
+.num-in input{flex:1;min-height:48px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;padding:0 12px}
+.num-in span{font-size:14px;color:var(--mute);font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+tr.tot td{font-weight:800;border-bottom:0;font-size:17px}
+tr.me td{color:var(--pl);font-weight:800}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.btn{flex:1 1 160px;min-height:48px;border-radius:14px;border:1px solid var(--pl);background:var(--pl);color:var(--on);font:700 15px "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pl)}
+.btn.armed{background:var(--ac);border-color:var(--ac);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end;margin:4px 0 14px}
+.pr b{font-size:clamp(40px,12vw,56px);line-height:1;font-weight:800;color:var(--pl);font-variant-numeric:tabular-nums}
+.pr span{font-size:14px;color:var(--mute);padding-bottom:6px}
+.prow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:5px 6px;border-radius:10px}
+.prow.me{background:var(--plsoft);font-weight:800}
+.prow .tr{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--plsoft) 70%,transparent)}
+.prow .fl{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:color-mix(in srgb,var(--pl) 45%,transparent)}
+.prow.me .fl{background:var(--pl)}
+.prow .ci{position:absolute;top:6px;height:2px;background:var(--ink);opacity:.55}.prow.me .ci{background:var(--on);opacity:.9}
+.prow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.verdict{border-radius:14px;padding:14px;margin:4px 0 0;background:var(--plsoft)}
+.verdict b{display:block;font-size:20px;line-height:1.3;color:var(--pl)}
+details.guide{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0}
+details.guide summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary::after{content:'+';font-size:24px;font-weight:500;color:var(--pl)}
+details.guide[open] summary::after{content:'–'}
+.gb{padding:0 16px 16px;font-size:15px}.gb p{margin:10px 0 0}
+.ref{font-size:13px;color:var(--mute)}
+.lead{font-size:16px;font-weight:600;margin:0 0 10px}
+.zn{flex:none;min-width:64px;text-align:center;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;background:var(--plsoft);color:var(--mute)}
+.zn.y{background:light-dark(#fde68a,#5c4500);color:light-dark(#6b4b00,#ffe08a)}.zn.r{background:light-dark(#fecaca,#5a1414);color:light-dark(#9b1c1c,#ffb4b4)}
+.wheel-wrap{margin:8px -16px 0;overflow:hidden;touch-action:pan-y}
+#kbW{display:block;width:100%;max-width:520px;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#kbW:active{cursor:grabbing}#kbW:focus-visible{outline:3px solid var(--ac);outline-offset:-3px}
+#kbDisc{transition:transform .25s cubic-bezier(.2,.8,.2,1)}#kbDisc.drag{transition:none}
+.wheel-ctl{display:flex;gap:8px;align-items:center;margin:10px 0}
+.wheel-ctl .btn{flex:none;width:52px;min-height:44px;font-size:16px}
+.wheel-ctl select{flex:1;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 8px}
+.kbg{display:grid;gap:6px}
+.scale.kbx{height:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.kbx div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.kbx b{display:flex;align-items:center;justify-content:center;gap:1px;width:100%;height:34px;border-radius:8px;font-size:15px;font-weight:800;background:var(--plsoft);color:var(--mute);white-space:nowrap;overflow:hidden}
+.kbx b.k1{background:light-dark(#cfe8d3,#1f4a2a);color:light-dark(#1b5e20,#bfe5c6)}.kbx b.k2{background:light-dark(#e6f0c4,#3b4a17);color:light-dark(#4a5d12,#dfeaa8)}.kbx b.k3{background:light-dark(#fde2b3,#5a3a0a);color:light-dark(#8a4b00,#ffd28a)}.kbx b.k4{background:light-dark(#f8c4c4,#5a1414);color:light-dark(#9b1c1c,#ffb4b4)}.kbx b small{font-size:10px;font-weight:700}
+.kbx span{font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.kbs{position:relative;margin-top:8px}
+.kbs input{width:100%;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 12px}
+.kbres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:6;max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.kbres button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.kbres button small{display:block;font-weight:500;color:var(--mute);font-size:12px}.kbres p{margin:0;padding:10px 12px;color:var(--mute);font-size:14px}
+.kbr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.kbr:last-child{border-bottom:0}.kbr small{display:block;color:var(--mute);font-size:12px}
+.kc{display:inline-grid;place-items:center;min-width:40px;height:30px;padding:0 8px;border-radius:8px;font-weight:800;font-size:14px;background:var(--plsoft);color:var(--mute);white-space:nowrap}
+.kr0{fill:var(--plsoft)}.kt0{fill:var(--mute)}.kr1{fill:light-dark(#cfe8d3,#1f4a2a)}.kt1{fill:light-dark(#1b5e20,#bfe5c6)}.kr2{fill:light-dark(#e6f0c4,#3b4a17)}.kt2{fill:light-dark(#4a5d12,#dfeaa8)}.kr3{fill:light-dark(#fde2b3,#5a3a0a)}.kt3{fill:light-dark(#8a4b00,#ffd28a)}.kr4{fill:light-dark(#f8c4c4,#5a1414)}.kt4{fill:light-dark(#9b1c1c,#ffb4b4)}
+.k1{background:light-dark(#cfe8d3,#1f4a2a);color:light-dark(#1b5e20,#bfe5c6)}.k2{background:light-dark(#e6f0c4,#3b4a17);color:light-dark(#4a5d12,#dfeaa8)}
+.k3{background:light-dark(#fde2b3,#5a3a0a);color:light-dark(#8a4b00,#ffd28a)}.k4{background:light-dark(#f8c4c4,#5a1414);color:light-dark(#9b1c1c,#ffb4b4)}
+.itab td:first-child{width:7.2em;font-weight:700;padding-right:10px;white-space:nowrap}
+.itab small{font-weight:500;color:var(--mute)}
+.itab tr.me td{color:var(--pl);font-weight:600}.itab tr.me td:first-child{font-weight:800}
+.itab tr.me{background:var(--plsoft)}
+.itab tr.me td:first-child{padding-left:6px}
+.verdict{margin-bottom:8px}
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qc{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.qc.opt{border-style:dashed}.qc.off{opacity:.4}
+.qc label{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--pl);margin-bottom:4px}
+.qc label small{font-weight:500;color:var(--mute);font-size:11px}
+.qc input{width:100%;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 18px "Plus Jakarta Sans",system-ui,sans-serif;text-align:center;padding:0 4px}
+.qst{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.qst button{min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--pl);font:800 18px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.scroll{overflow-x:auto;margin:0 -14px;padding:0 14px}
+.ptab{min-width:560px;font-size:13.5px}.ptab th{white-space:nowrap;padding-right:14px}.ptab td{white-space:nowrap;padding-right:10px}
+.ptab tr.me td{background:var(--plsoft);color:var(--pl);font-weight:700}
+.ref a{color:var(--pl);word-break:break-all}
+.foot{margin-top:28px;font-size:13px;color:var(--mute)}.foot p{margin:6px 0}
+.lf td:first-child,.sd td:first-child{font-weight:700;padding-right:10px;color:var(--pl)}
+.lf td:first-child{white-space:nowrap}.sd td:first-child{width:7.5em}
+.wm{position:fixed;inset:0;z-index:4;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27380%27%20height%3D%27240%27%3E%3Ctext%20x%3D%27190%27%20y%3D%27130%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%20transform%3D%27rotate%28-22%20190%20120%29%27%20font-family%3D%27Helvetica%2CArial%2Csans-serif%27%20font-size%3D%2732%27%20font-weight%3D%27800%27%20fill%3D%27%237a1f4c%27%20fill-opacity%3D%270.02%27%3Edr.%20Hamka%20Balulu%3C%2Ftext%3E%3C%2Fsvg%3E") center/380px 240px repeat}
+@media(prefers-color-scheme:dark){.wm{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27380%27%20height%3D%27240%27%3E%3Ctext%20x%3D%27190%27%20y%3D%27130%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%20transform%3D%27rotate%28-22%20190%20120%29%27%20font-family%3D%27Helvetica%2CArial%2Csans-serif%27%20font-size%3D%2732%27%20font-weight%3D%27800%27%20fill%3D%27%23f08ab8%27%20fill-opacity%3D%270.02%27%3Edr.%20Hamka%20Balulu%3C%2Ftext%3E%3C%2Fsvg%3E")}}
+:root[data-theme=light] .wm{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27380%27%20height%3D%27240%27%3E%3Ctext%20x%3D%27190%27%20y%3D%27130%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%20transform%3D%27rotate%28-22%20190%20120%29%27%20font-family%3D%27Helvetica%2CArial%2Csans-serif%27%20font-size%3D%2732%27%20font-weight%3D%27800%27%20fill%3D%27%237a1f4c%27%20fill-opacity%3D%270.02%27%3Edr.%20Hamka%20Balulu%3C%2Ftext%3E%3C%2Fsvg%3E")}:root[data-theme=dark] .wm{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27380%27%20height%3D%27240%27%3E%3Ctext%20x%3D%27190%27%20y%3D%27130%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%20transform%3D%27rotate%28-22%20190%20120%29%27%20font-family%3D%27Helvetica%2CArial%2Csans-serif%27%20font-size%3D%2732%27%20font-weight%3D%27800%27%20fill%3D%27%23f08ab8%27%20fill-opacity%3D%270.02%27%3Edr.%20Hamka%20Balulu%3C%2Ftext%3E%3C%2Fsvg%3E")}
+@media print{.wm{position:absolute}}
+@media(prefers-reduced-motion:reduce){.scale .ptr{transition:none}}
+@media(max-width:380px){.seg button{min-width:58px;font-size:13px}}
+
+/* v3.3 UI ramah pengguna: header ringkas, menu cari kalkulator */
+header{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+header.hid{transform:translateY(calc(-1 * var(--hidH,0px)));background:var(--bg)}
+.hrow{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.hrow h1{flex:1;margin:0;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--pl);font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.mbtn svg{width:18px;height:18px}
+.grp-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;overflow:visible;margin:0 0 6px;padding:0}
+.grp-nav a{justify-content:center;padding:0 2px;font-size:13px;letter-spacing:-.01em}
+.sub-nav{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.sub-nav.fl{--fl:28px}.sub-nav.fr{--fr:28px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);animation:shIn .2s ease-out}
+.sheet[hidden]{display:none}
+@keyframes shIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sh-top{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);max-width:720px;width:100%;margin:0 auto}
+.sh-top input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 14px}
+.sh-x{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--pl);font:500 26px/1 system-ui,sans-serif;cursor:pointer}
+.sh-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 16px 32px;max-width:720px;width:100%;margin:0 auto}
+.sh-g{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.sh-g b{color:var(--pl)}
+.sh-it{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;margin:0 0 6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.sh-it[aria-current=page]{border-color:var(--pl);box-shadow:0 0 0 1px var(--pl)}
+.sh-it div{flex:1;min-width:0}
+.sh-it strong{display:block;font-size:15px;line-height:1.3}
+.sh-it small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-it i{flex:none;font-style:normal;font-size:11px;font-weight:800;color:var(--pl);background:var(--plsoft);border-radius:8px;padding:3px 7px}
+.sh-rec{display:flex;gap:6px;flex-wrap:wrap}
+.sh-rec a{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:var(--plsoft);color:var(--pl);font-weight:700;font-size:14px;text-decoration:none}
+.sh-none{color:var(--mute);padding:24px 4px;font-size:15px}
+body>.wm{z-index:30}
+.ibtn{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--pl);cursor:pointer}
+.ibtn svg{width:20px;height:20px}
+.ab{font-size:15px;line-height:1.55}
+.ab h2{font-size:18px;margin:18px 0 6px;color:var(--pl)}
+.ab h3{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 0 4px}
+.ab p{margin:0 0 8px}
+.ab .kv{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ab .kv p{margin:2px 0}
+.ab a{color:var(--pl);font-weight:700}
+.ab .mail{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none;word-break:break-all}
+.ab .mail svg{flex:none;width:20px;height:20px}
+.ab-t{flex:1;margin:0;font-size:16px;color:var(--ink)}
+.ab .ty{color:var(--mute);margin-top:16px}
+@media(prefers-reduced-motion:reduce){header{transition:none}.sheet{animation:none}}
+@media(max-width:360px){.grp-nav a{font-size:12px}.mbtn span{display:none}.mbtn{padding:0 11px}}
+</style>
+</head>
+<body>
+<div class="wm" aria-hidden="true"></div>
+<header>
+  <div class="top">
+    <div class="hrow"><h1>Kalkulator Skor Obstetri dan Ginekologi</h1><button class="mbtn" id="mBtn" type="button" aria-haspopup="dialog" aria-label="Cari kalkulator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Cari</span></button><button class="ibtn" id="aBtn" type="button" aria-haspopup="dialog" aria-label="Tentang dan Hubungi Kami"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button></div>
+    <nav id="grp" class="grp-nav" aria-label="Kelompok kalkulator">
+      <a href="#rasrm" data-g="fer">FER</a>
+      <a href="#pai" data-g="fm">FETO</a>
+      <a href="#iota" data-g="onk">ONKO</a>
+      <a href="#popq" data-g="uro">URO</a>
+      <a href="#meows" data-g="obsos">OBSOS</a>
+      <a href="#mec" data-g="kb">KB</a>
+    </nav>
+    <nav id="nav" class="sub-nav" aria-label="Kalkulator">
+      <a href="#rasrm" data-tab="rasrm" data-in="fer">rASRM</a>
+      <a href="#efi" data-tab="efi" data-in="fer">EFI</a>
+      <a href="#pai" data-tab="pai" data-in="fm">PAI</a>
+      <a href="#chong" data-tab="chong" data-in="fm">Skor Chong</a>
+      <a href="#puqe" data-tab="puqe" data-in="fm">PUQE</a>
+      <a href="#help" data-tab="help" data-in="fm">HELP</a>
+      <a href="#imt" data-tab="imt" data-in="fm">IMT</a>
+      <a href="#hpl" data-tab="hpl" data-in="fm">UK</a>
+      <a href="#za" data-tab="za" data-in="fm">ZA</a>
+      <a href="#bishop" data-tab="bishop" data-in="fm">Bishop</a>
+      <a href="#hellp" data-tab="hellp" data-in="fm">HELLP</a>
+      <a href="#iota" data-tab="iota" data-in="onk">IOTA Simple Rules</a>
+      <a href="#rmi" data-tab="rmi" data-in="onk">RMI</a>
+      <a href="#figo" data-tab="figo" data-in="onk">FIGO</a>
+      <a href="#gtn" data-tab="gtn" data-in="onk">GTN</a>
+      <a href="#kemo" data-tab="kemo" data-in="onk">Dosis Kemo</a>
+      <a href="#popq" data-tab="popq" data-in="uro">POP-Q</a>
+      <a href="#meows" data-tab="meows" data-in="obsos">MEOWS</a>
+      <a href="#kspr" data-tab="kspr" data-in="obsos">KSPR</a>
+      <a href="#mec" data-tab="mec" data-in="kb">Roda MEC</a>
+    </nav>
+    <div class="tile" id="tile">
+      <span class="lab" id="tL">rASRM</span>
+      <div class="row1"><span class="big"><b id="tB">0</b><i id="tU">poin</i></span><span class="stg" id="tS"></span></div>
+      <div class="scale" id="tSc" aria-hidden="true"></div>
+      <div id="kbS" class="kbs" hidden><input id="kbQ" type="search" placeholder="Cari kondisi, mis. migren, menyusui, HIV" aria-label="Cari kondisi" autocomplete="off"><div id="kbR" class="kbres" hidden></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Semua kalkulator" hidden>
+  <div class="sh-top"><input id="shQ" type="search" placeholder="Cari kalkulator, mis. HPL, akreta, prolaps" aria-label="Cari kalkulator" autocomplete="off"><button class="sh-x" id="shX" type="button" aria-label="Tutup">×</button></div>
+  <div class="sh-body" id="shB"></div>
+</div>
+<div class="sheet" id="about" role="dialog" aria-modal="true" aria-label="Tentang dan Hubungi Kami" hidden>
+  <div class="sh-top"><h2 class="ab-t">Tentang &amp; Hubungi Kami</h2><button class="sh-x" id="abX" type="button" aria-label="Tutup">×</button></div>
+  <div class="sh-body ab" id="abB">
+    <h2>Tentang Skor ObGyn</h2>
+    <p>Skor ObGyn adalah kumpulan kalkulator dan sistem skor klinis obstetri dan ginekologi untuk membantu residen Obgin yang lagi jaga dan poli. Aplikasi ini mencakup Divisi FER, FETO, ONKO, URO, OBSOS, dan KB.</p>
+    <div class="kv"><p><b>Versi:</b> 1.0</p><p><b>Dibuat oleh:</b> dr. Hamka Balulu</p></div>
+    <h3>Penafian</h3>
+    <p>Aplikasi ini adalah alat bantu dan tidak menggantikan penilaian klinis. Hasil perhitungan harus dikonfirmasi dengan pedoman terbaru dan kondisi pasien. Pembuat tidak bertanggung jawab atas keputusan klinis yang diambil berdasarkan aplikasi ini.</p>
+    <h3>Sumber</h3>
+    <p>Skor dan klasifikasi merujuk pada publikasi asli serta pedoman resmi (FIGO, WHO MEC ed. 6, IOTA, POGI, dan lainnya).</p>
+    <h2>Hubungi Kami</h2>
+    <p>Punya saran, menemukan kesalahan, atau ingin kalkulator baru ditambahkan?</p>
+    <a class="mail" href="mailto:baluluhamka@gmail.com?subject=Skor%20ObGyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>Email:</b> baluluhamka@gmail.com</span></a>
+    <p class="ty">Terima kasih telah menggunakan Skor ObGyn.</p>
+  </div>
+</div>
+<main class="wrap">
+<section id="s-rasrm">
+  <h2>Klasifikasi rASRM</h2>
+  <p class="sub">Stadium endometriosis dari temuan laparoskopi.</p>
+  <div id="rForm"></div>
+  <div class="grp"><h3>Ringkasan rASRM</h3><table id="rSum"></table></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="rInt"></p>
+    <table class="itab" id="rIt">
+      <tr><td>I · minimal<br><small>1–5</small></td><td>Implan superfisial kecil, adhesi tipis.</td></tr>
+      <tr><td>II · ringan<br><small>6–15</small></td><td>Lesi lebih luas, sebagian infiltratif.</td></tr>
+      <tr><td>III · sedang<br><small>16–40</small></td><td>Lesi infiltratif lebih banyak, endometrioma kecil, obliterasi kavum Douglas parsial, adhesi padat adneksa.</td></tr>
+      <tr><td>IV · berat<br><small>&gt; 40</small></td><td>Endometrioma besar dengan adhesi padat adneksa, obliterasi kavum Douglas.</td></tr>
+    </table>
+    <p class="note">Stadium rASRM menggambarkan luas penyakit secara anatomis. Stadium ini tidak berkorelasi baik dengan beratnya nyeri maupun peluang hamil. Untuk prognosis fertilitas pascaoperasi, gunakan EFI.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table class="sd">
+      <tr><td>Peritoneum superfisial</td><td>Implan di permukaan peritoneum yang tidak menembus ke bawahnya: lesi merah, putih (parut), atau hitam/coklat ("powder burn").</td></tr>
+      <tr><td>Peritoneum dalam</td><td>Lesi infiltratif yang menembus ke bawah permukaan peritoneum, teraba keras atau bernodul. Batas yang lazim dipakai adalah invasi &gt; 5 mm (definisi DIE). Formulir rASRM sendiri tidak menyebut angka kedalaman.</td></tr>
+      <tr><td>Ovarium superfisial</td><td>Implan di permukaan korteks ovarium tanpa kista.</td></tr>
+      <tr><td>Ovarium dalam</td><td>Endometrioma (kista coklat, <i>chocolate cyst</i>) atau lesi yang masuk ke dalam jaringan ovarium.</td></tr>
+    </table>
+    <p><b>Ukuran</b> (&lt; 1 cm, 1–3 cm, &gt; 3 cm) adalah luas lesi. Beberapa implan di satu lokasi biasanya dijumlahkan; untuk endometrioma, pakai diameter kista. Bila lesi superfisial dan dalam ada di lokasi yang sama, isi kedua baris karena formulir menilainya terpisah.</p>
+    <p><b>Adhesi</b> dinilai dari luas selubung (&lt; 1/3, 1/3–2/3, &gt; 2/3) dan jenisnya: tipis (filmy) atau padat (dense). Bila ujung fimbria tertutup seluruhnya, adhesi padat tuba dihitung 16 poin.</p>
+    <p class="ref">Referensi: ASRM. Revised ASRM classification of endometriosis: 1996. Fertil Steril 1997;67:817–21.</p>
+  </div></details>
+</section>
+
+<section id="s-efi" hidden>
+  <h2>Endometriosis Fertility Index</h2>
+  <p class="sub">Skor lesi dan total AFS diambil otomatis dari tab rASRM.</p>
+  <div id="eForm"></div>
+  <div class="grp"><h3>Ringkasan EFI</h3><table id="eSum"></table></div>
+  <div class="grp int"><h3>Interpretasi: kemungkinan hamil</h3>
+    <div class="pr"><b id="pB">–</b><span id="pS">Lengkapi isian EFI untuk melihat estimasi.</span></div>
+    <div id="pRows"></div>
+    <p class="note">Kehamilan kumulatif <b>tanpa ART</b> (alami, induksi ovulasi, atau IUI; bukan IVF) dalam 36 bulan setelah operasi. Rerata gabungan dan IK 95% dari meta-analisis 17 studi (4.598 perempuan). Makin rendah EFI, makin kecil peluang hamil tanpa ART, sehingga ART dapat didiskusikan lebih awal. Estimasi ini berlaku untuk pasien infertil pascaoperasi dengan sperma pasangan dan kondisi rahim normal; bukan prediksi pasti untuk satu pasien.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table>
+      <tr><td>Usia ≤ 35 / 36–39 / ≥ 40 th</td><td class="n">2 / 1 / 0</td></tr>
+      <tr><td>Lama infertilitas ≤ 3 / &gt; 3 th</td><td class="n">2 / 0</td></tr>
+      <tr><td>Riwayat kehamilan ya / tidak</td><td class="n">1 / 0</td></tr>
+      <tr><td>Skor LF 7–8 / 4–6 / 0–3</td><td class="n">3 / 2 / 0</td></tr>
+      <tr><td>Skor lesi AFS &lt; 16 / ≥ 16</td><td class="n">1 / 0</td></tr>
+      <tr><td>Skor total AFS &lt; 71 / ≥ 71</td><td class="n">1 / 0</td></tr>
+    </table>
+    <p><b>Skor least function (LF):</b> nilai tuba, fimbria, dan ovarium di tiap sisi <b>setelah tindakan bedah</b>. Ambil nilai terendah di sisi kiri dan kanan, lalu jumlahkan (0–8). Bila ovarium tidak ada di satu sisi, skor LF = 2 × nilai terendah di sisi yang masih memiliki ovarium.</p>
+    <table class="lf">
+      <tr><td>4</td><td>Normal</td></tr>
+      <tr><td>3</td><td><b>Ringan.</b> Tuba: cedera ringan serosa. Fimbria: cedera ringan, parut minimal. Ovarium: ukuran normal atau hampir normal, cedera serosa minimal–ringan.</td></tr>
+      <tr><td>2</td><td><b>Sedang.</b> Tuba: cedera sedang serosa atau muskularis, mobilitas agak terbatas. Fimbria: parut sedang, arsitektur berkurang sedang, fibrosis intrafimbria minimal. Ovarium: ukuran berkurang ≥ 1/3, cedera permukaan sedang.</td></tr>
+      <tr><td>1</td><td><b>Berat.</b> Tuba: fibrosis atau salpingitis isthmica nodosa ringan–sedang, mobilitas sangat terbatas. Fimbria: parut berat, arsitektur sangat rusak, fibrosis intrafimbria sedang–berat. Ovarium: ukuran berkurang ≥ 2/3, cedera permukaan berat.</td></tr>
+      <tr><td>0</td><td><b>Tidak ada / nonfungsional.</b> Tuba: obstruksi total, fibrosis luas atau SIN. Fimbria: arsitektur hilang total, oklusi total atau hidrosalping. Ovarium: tidak ada atau terbungkus adhesi seluruhnya.</td></tr>
+    </table>
+    <p class="ref">Referensi: Adamson GD, Pasta DJ. Fertil Steril 2010;94:1609–15. Vesali S, dkk. BJOG 2020;127:800–9.</p>
+  </div></details>
+</section>
+
+<section id="s-pai" hidden>
+  <h2>Placenta Accreta Index (PAI)</h2>
+  <p class="sub">Skor USG Rac dkk. untuk memperkirakan invasi plasenta pada kehamilan dengan riwayat seksio sesarea.</p>
+  <div id="paiForm"></div>
+  <div class="grp"><h3>Ringkasan PAI</h3><table id="paiSum"></table></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="paInt"></p>
+    <div class="scroll"><table class="ptab" id="paIt">
+      <thead><tr><th>PAI</th><th>n</th><th>Probabilitas invasi, % (IK 95%)</th><th>Sensitivitas</th><th>Spesifisitas</th><th>NPP</th><th>NPN</th></tr></thead>
+      <tbody id="paRows"></tbody>
+    </table></div>
+    <p class="note">Tabel dari kohort asli Rac dkk.: 184 kehamilan dengan riwayat seksio sesarea dan plasenta previa atau letak rendah. Baris "&gt; 4" berarti skor PAI lebih dari 4; sensitivitas, spesifisitas, NPP (nilai prediksi positif), dan NPN (nilai prediksi negatif) memakai skor tersebut sebagai batas positif. Angka dalam kurung = IK 95%.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table>
+      <tr><td>Riwayat seksio sesarea ≥ 2 kali</td><td class="n">3</td></tr>
+      <tr><td>Lakuna grade 3 / grade 2</td><td class="n">3,5 / 1</td></tr>
+      <tr><td>Miometrium tersempit (sagital) ≤ 1 / &gt; 1–3 / &gt; 3–5 mm</td><td class="n">1 / 0,5 / 0,25</td></tr>
+      <tr><td>Plasenta previa anterior</td><td class="n">1</td></tr>
+      <tr><td>Bridging vessels</td><td class="n">0,5</td></tr>
+    </table>
+    <p><b>Grade lakuna (Finberg dan Williams):</b> 0 tidak ada; 1 berjumlah 1–3, kecil; 2 berjumlah 4–6, lebih besar dan ireguler; 3 banyak, besar, bentuk bizarre.</p>
+    <p><b>Miometrium tersempit:</b> ketebalan miometrium terkecil di bawah plasenta pada potongan sagital. <b>Bridging vessels:</b> pembuluh darah yang melintas dari plasenta menembus miometrium ke serosa atau kandung kemih pada Doppler warna.</p>
+    <p class="ref">Referensi: Rac MWF, Dashe JS, Wells CE, Moschos E, McIntire DD, Twickler DM. Ultrasound predictors of placental invasion: the Placenta Accreta Index. Am J Obstet Gynecol 2015;212:343.e1–7. <a href="https://doi.org/10.1016/j.ajog.2014.10.022">doi:10.1016/j.ajog.2014.10.022</a></p>
+  </div></details>
+</section>
+
+<section id="s-chong" hidden>
+  <h2>Skor USG akreta (Chong / Zhao)</h2>
+  <p class="sub">Placenta accreta scoring system Peking University Third Hospital: 9 butir, masing-masing 0–2 poin.</p>
+  <div id="chForm"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="chInt"></p>
+    <table class="itab" id="chIt">
+      <tr><td>N1<br><small>≤ 5</small></td><td>Prediksi tidak ada invasi atau hanya akreta. Perdarahan intraoperatif median 400 mL (100–2.000). Histerektomi 0 dari 73 pasien.</td></tr>
+      <tr><td>N2<br><small>6–9</small></td><td>Prediksi plasenta inkreta. Perdarahan intraoperatif median 1.200 mL (300–9.000).</td></tr>
+      <tr><td>N3<br><small>≥ 10</small></td><td>Prediksi plasenta perkreta. Perdarahan intraoperatif median 4.000 mL (800–13.000).</td></tr>
+    </table>
+    <p class="note">Data studi prospektif Chong dkk. (137 pasien: 73 N1, 36 N2, 28 N3). Perbedaan jumlah perdarahan dan angka histerektomi bermakna antara setiap pasangan grup. Angka dalam kurung = minimum–maksimum. Gunakan untuk persiapan darah, tim, dan konseling histerektomi; diagnosis pasti tetap dari temuan operasi dan histopatologi.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p><b>Clear space:</b> zona hipoekoik retroplasenta antara plasenta dan miometrium. <b>Bladder line:</b> garis hiperekoik antara serosa uterus dan dinding kandung kemih.</p>
+    <p><b>Boiling water sign:</b> lakuna vaskular intraplasenta yang banyak, ireguler, berkelok, dengan aliran turbulen resistensi rendah pada Doppler warna.</p>
+    <p><b>Pembuluh "lintas batas":</b> pembuluh darah subplasenta yang menembus batas uterus-kandung kemih. <b>Sinus darah serviks:</b> ruang vaskular anekoik yang melebar di stroma serviks di bawah tepi plasenta.</p>
+    <p class="ref">Referensi: Chong Y, Zhang A, Wang Y, Chen Y, Zhao Y. An ultrasonic scoring system to predict the prognosis of placenta accreta: a prospective cohort study. Medicine (Baltimore) 2018;97(35):e12111. <a href="https://doi.org/10.1097/MD.0000000000012111">doi:10.1097/MD.0000000000012111</a></p>
+  </div></details>
+</section>
+
+<section id="s-puqe" hidden>
+  <h2>PUQE-24</h2>
+  <p class="sub">Pregnancy-Unique Quantification of Emesis: derajat mual-muntah kehamilan dalam 24 jam terakhir.</p>
+  <div id="puForm"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="puInt"></p>
+    <table class="itab" id="puIt">
+      <tr><td>Ringan<br><small>3–6</small></td><td>Mual-muntah kehamilan ringan.</td></tr>
+      <tr><td>Sedang<br><small>7–12</small></td><td>Mual-muntah kehamilan sedang.</td></tr>
+      <tr><td>Berat<br><small>13–15</small></td><td>Mual-muntah kehamilan berat.</td></tr>
+    </table>
+    <p class="note">PUQE mengukur beratnya keluhan, bukan diagnosis. Diagnosis hiperemesis gravidarum tetap ditegakkan secara klinis dengan menilai dehidrasi, penurunan berat badan, ketonuria, dan gangguan elektrolit. Skor dapat diulang untuk memantau respons terapi.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p>Tiga pertanyaan tentang 24 jam terakhir, masing-masing bernilai 1–5; total 3–15. Versi asli (Motherisk-PUQE) memakai periode 12 jam; versi 24 jam (PUQE-24) memakai pertanyaan dan batas kategori yang sama.</p>
+    <p><b>Retching (muntah kering):</b> gerakan muntah tanpa ada isi lambung yang keluar.</p>
+    <p class="ref">Referensi: Koren G, Boskovic R, Hard M, Maltepe C, Navioz Y, Einarson A. Motherisk-PUQE (pregnancy-unique quantification of emesis and nausea) scoring system for nausea and vomiting of pregnancy. Am J Obstet Gynecol 2002;186:S228–31. Ebrahimi N, Maltepe C, Bournissen FG, Koren G. Nausea and vomiting of pregnancy: using the 24-hour Pregnancy-Unique Quantification of Emesis (PUQE-24) scale. J Obstet Gynaecol Can 2009;31:803–7.</p>
+  </div></details>
+</section>
+
+<section id="s-help" hidden>
+  <h2>HELP Score</h2>
+  <p class="sub">HyperEmesis Level Prediction: 12 pertanyaan (masing-masing 0–5) untuk menilai beratnya hiperemesis gravidarum.</p>
+  <div id="hlForm"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="hlInt"></p>
+    <table class="itab" id="hlIt">
+      <tr><td>&lt; 20</td><td>Tidak ada HEG (morning sickness) atau HEG ringan; umumnya belum memerlukan perubahan terapi seperti tambahan antiemetik atau cairan IV.</td></tr>
+      <tr><td>20–32</td><td>Gejala derajat sedang.</td></tr>
+      <tr><td>33–60</td><td>Gejala berat; memerlukan tata laksana agresif.</td></tr>
+    </table>
+    <p class="note">HELP mencakup mual, muntah, retching, hidrasi, asupan, toleransi dan efek obat, fungsi sehari-hari, emosi, perjalanan gejala, serta penurunan berat badan. Pada studi validasi, HELP lebih sering mengklasifikasikan pasien dengan tanda penyakit berat (misalnya tidak ada yang bisa masuk atau bertahan) sebagai berat dibanding PUQE. Studi dilakukan pada 445 perempuan melalui survei daring dengan data yang dilaporkan sendiri.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p>Nilai keluhan 24 jam terakhir kecuali disebutkan lain. Setiap butir bernilai 0 (normal) sampai 5 (paling berat); total 0–60.</p>
+    <p><b>Jumlah obat:</b> setiap obat antimual/antimuntah yang diresepkan bernilai 1, termasuk cairan IV. <b>Penurunan berat badan:</b> persentase penurunan dalam 7 hari terakhir = (BB minggu lalu − BB hari ini) ÷ BB minggu lalu × 100.</p>
+    <p class="ref">Referensi: MacGibbon KW, Kim S, Mullin PM, Fejzo MS. HyperEmesis Level Prediction (HELP Score) identifies patients with indicators of severe disease: a validation study. Geburtshilfe Frauenheilkd 2021;81:90–8. <a href="https://doi.org/10.1055/a-1309-1997">doi:10.1055/a-1309-1997</a>. Hyperemesis Education &amp; Research Foundation, HELP Score.</p>
+  </div></details>
+</section>
+<section id="s-hellp" hidden>
+  <h2>Klasifikasi HELLP</h2>
+  <p class="sub">Isi hasil laboratorium; klasifikasi Tennessee (Sibai) dan Mississippi (Martin) tampil sekaligus.</p>
+  <div class="grp"><h3>Laboratorium<em id="hpN">–</em></h3><div id="hpV"></div>
+    <label class="chk"><input type="checkbox" data-c="hpH"><span>Tanda hemolisis: skistosit/burr cell pada apusan darah, atau bilirubin total ≥ 1,2 mg/dL</span></label></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="hpInt"></p>
+    <table class="itab" id="hpT">
+      <tr><td>Tennessee lengkap</td><td>Ketiga kriteria terpenuhi: hemolisis, AST ≥ 70 IU/L, trombosit ≤ 100.000/µL.</td></tr>
+      <tr><td>Tennessee parsial</td><td>Hanya 1–2 kriteria terpenuhi (sindrom HELLP parsial/ELLP). Pantau ketat karena dapat berkembang menjadi lengkap.</td></tr>
+    </table>
+    <table class="itab" id="hpM" style="margin-top:10px">
+      <tr><td>Kelas 1</td><td>Trombosit ≤ 50.000/µL. Risiko morbiditas ibu paling tinggi.</td></tr>
+      <tr><td>Kelas 2</td><td>Trombosit &gt; 50.000–100.000/µL.</td></tr>
+      <tr><td>Kelas 3</td><td>Trombosit &gt; 100.000–150.000/µL.</td></tr>
+    </table>
+    <p class="note">HELLP adalah bentuk berat preeklampsia. Klasifikasi membantu menilai keparahan dan memantau perjalanan penyakit, tetapi tidak menggantikan keputusan klinis tentang stabilisasi dan terminasi kehamilan.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <div class="scroll"><table class="ptab">
+      <tr><th>Sistem</th><th>Trombosit /µL</th><th>AST/ALT IU/L</th><th>Hemolisis</th></tr>
+      <tr><td>Tennessee</td><td>≤ 100.000</td><td>AST ≥ 70</td><td>LDH ≥ 600 IU/L, skistosit, atau bilirubin ≥ 1,2 mg/dL</td></tr>
+      <tr><td>Mississippi 1</td><td>≤ 50.000</td><td>AST atau ALT ≥ 70</td><td>LDH ≥ 600</td></tr>
+      <tr><td>Mississippi 2</td><td>&gt; 50.000–100.000</td><td>AST atau ALT ≥ 70</td><td>LDH ≥ 600</td></tr>
+      <tr><td>Mississippi 3</td><td>&gt; 100.000–150.000</td><td>AST atau ALT ≥ 40</td><td>LDH ≥ 600</td></tr>
+    </table></div>
+    <p>Trombosit diisi dalam ribuan per µL (mis. 85 untuk 85.000/µL). Gunakan nilai terburuk (nadir trombosit, puncak AST/ALT/LDH) selama perawatan. Pada Mississippi, ketiga syarat kelas harus terpenuhi; bila hanya sebagian terpenuhi, kasus tidak digolongkan ke kelas mana pun. Sebagian sumber memakai batas trombosit Tennessee &lt; 100.000/µL; aplikasi ini memakai ≤ 100.000 agar sejalan dengan kelas 2 Mississippi.</p>
+    <p class="ref">Referensi: Sibai BM. Diagnosis, controversies, and management of the syndrome of hemolysis, elevated liver enzymes, and low platelet count. Obstet Gynecol 2004;103:981–91. Martin JN Jr, Blake PG, Perry KG Jr, dkk. The natural history of HELLP syndrome: patterns of disease progression and regression. Am J Obstet Gynecol 1991;164:1500–13. <a href="https://doi.org/10.1016/0002-9378(91)91429-z">doi:10.1016/0002-9378(91)91429-z</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/2048596/">PMID 2048596</a>. Tabel kriteria Mississippi: Int J Environ Res Public Health 2019;16:109, <a href="https://doi.org/10.3390/ijerph16010109">doi:10.3390/ijerph16010109</a>. Khalid F, Mahendraker N, Tonismae T. HELLP syndrome. StatPearls, <a href="https://www.ncbi.nlm.nih.gov/books/NBK560615/">NBK560615</a>.</p>
+  </div></details>
+</section>
+<section id="s-iota" hidden>
+  <h2>IOTA Simple Rules</h2>
+  <p class="sub">Klasifikasi massa adneksa dengan 5 fitur jinak (B) dan 5 fitur ganas (M).</p>
+  <div class="grp"><h3>Fitur jinak (B)<em id="iBn">0</em></h3><div class="tgs" id="iB"></div></div>
+  <div class="grp"><h3>Fitur ganas (M)<em id="iMn">0</em></h3><div class="tgs" id="iM"></div></div>
+  <div class="grp"><h3>Tempat pemeriksaan USG</h3><div id="iOnc"></div>
+    <p class="note">Pusat onkologi = rumah sakit rujukan tersier yang memiliki unit ginekologi onkologi. Fitur yang sama memberi risiko lebih tinggi di pusat onkologi karena prevalensi keganasannya lebih tinggi.</p></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <div class="pr"><b id="iR">–</b><span id="iRs">Pilih tempat pemeriksaan untuk menghitung risiko keganasan.</span></div>
+    <div class="verdict"><b id="iV">Inkonklusif</b><span id="iVs"></span></div>
+    <table class="itab" id="iRt" style="margin-top:10px">
+      <tr><td>&lt; 1%</td><td>Risiko sangat rendah: tata laksana konservatif dapat dipertimbangkan. Sebagian klinisi memakai batas &lt; 3%, terutama pada pasien tanpa keluhan di rumah sakit non-onkologi.</td></tr>
+      <tr><td>1% – &lt; 30%</td><td>Risiko menengah: keputusan rujukan disesuaikan dengan kebijakan dan fasilitas setempat.</td></tr>
+      <tr><td>≥ 30%</td><td>Risiko tinggi: rujukan ke pusat ginekologi onkologi dianjurkan.</td></tr>
+    </table>
+    <p class="note">Risiko dihitung dengan model IOTA Simple Rules Risk (Timmerman dkk., 2016) dari 10 fitur dan tempat pemeriksaan. Pada validasi, AUC 0,917 dan kalibrasi baik di pusat onkologi maupun rumah sakit lain. Klasifikasi klasik: hanya B → jinak; hanya M → ganas; tidak ada fitur atau B dan M sama-sama ada → inkonklusif.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p><b>Color score:</b> 1 tidak ada aliran; 2 aliran minimal; 3 aliran sedang; 4 aliran sangat kuat.</p>
+    <p><b>Komponen solid:</b> jaringan dengan ekogenisitas jaringan solid (bukan bekuan darah atau septum). <b>Struktur papiler:</b> proyeksi solid dari dinding kista ke dalam rongga kista dengan tinggi ≥ 3 mm.</p>
+    <p><b>Multilokular-solid:</b> tumor multilokular yang memiliki komponen solid. <b>Ireguler:</b> dinding dalam atau permukaan komponen solid tidak rata.</p>
+    <p><b>Rumus risiko:</b> skor = −0,97 + jumlah koefisien fitur yang ada; risiko = e<sup>skor</sup> / (1 + e<sup>skor</sup>).</p>
+    <table>
+      <tr><td>B1 / B2 / B3 / B4 / B5</td><td class="n">−3,41 / −2,25 / −1,66 / −2,75 / −1,86</td></tr>
+      <tr><td>M1 / M2 / M3 / M4 / M5</td><td class="n">2,19 / 2,65 / 1,53 / 0,98 / 1,55</td></tr>
+      <tr><td>Pusat onkologi</td><td class="n">0,92</td></tr>
+    </table>
+    <p class="ref">Referensi: Timmerman D, dkk. Simple ultrasound-based rules for the diagnosis of ovarian cancer. Ultrasound Obstet Gynecol 2008;31:681–90. Timmerman D, Van Calster B, Testa A, dkk. Predicting the risk of malignancy in adnexal masses based on the Simple Rules from the International Ovarian Tumor Analysis group. Am J Obstet Gynecol 2016;214:424–37. <a href="https://doi.org/10.1016/j.ajog.2016.01.007">doi:10.1016/j.ajog.2016.01.007</a></p>
+  </div></details>
+</section>
+
+<section id="s-rmi" hidden>
+  <h2>Risk of Malignancy Index (RMI)</h2>
+  <p class="sub">RMI = U × M × CA-125 (Jacobs dkk., 1990).</p>
+  <div class="grp"><h3>Temuan USG<em id="rmUn">0</em></h3><div class="tgs" id="rmU"></div></div>
+  <div class="grp"><h3>Status menopause</h3>
+    <div id="rmMen"></div>
+    <p class="note">Pascamenopause: tidak haid lebih dari 1 tahun, atau usia di atas 50 tahun dengan riwayat histerektomi.</p>
+  </div>
+  <div class="grp"><h3>CA-125 serum</h3>
+    <div class="num-in"><input id="rmCA" type="number" inputmode="decimal" min="0" step="any" placeholder="mis. 35" aria-label="CA-125 serum, U/mL"><span>U/mL</span></div>
+  </div>
+  <div class="grp"><h3>Perhitungan</h3><table id="rmSum"></table></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="rmInt"></p>
+    <table class="itab" id="rmIt">
+      <tr><td>RMI &lt; 200</td><td>Risiko keganasan rendah.</td></tr>
+      <tr><td>RMI ≥ 200</td><td>Risiko keganasan tinggi. NICE memakai RMI ≥ 200 sebagai dasar rujukan ke tim ginekologi onkologi.</td></tr>
+    </table>
+    <p class="note">Perhatian: CA-125 dan RMI sering meningkat pada kondisi jinak, terutama <b>endometriosis/endometrioma</b>, sehingga dapat memberi hasil positif palsu. Pertimbangkan bersama IOTA Simple Rules dan gambaran klinis.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table>
+      <tr><td>Skor USG 0 temuan</td><td class="n">U = 0</td></tr>
+      <tr><td>Skor USG 1 temuan</td><td class="n">U = 1</td></tr>
+      <tr><td>Skor USG 2–5 temuan</td><td class="n">U = 3</td></tr>
+      <tr><td>Premenopause</td><td class="n">M = 1</td></tr>
+      <tr><td>Pascamenopause</td><td class="n">M = 3</td></tr>
+    </table>
+    <p><b>Temuan USG</b> (masing-masing 1 poin): kista multilokular, area solid, metastasis, asites, lesi bilateral. <b>CA-125</b> dimasukkan langsung dalam U/mL.</p>
+    <p class="ref">Referensi: Jacobs I, Oram D, Fairbanks J, Turner J, Frost C, Grudzinskas JG. A risk of malignancy index incorporating CA 125, ultrasound and menopausal status for the accurate preoperative diagnosis of ovarian cancer. Br J Obstet Gynaecol 1990;97:922–9. NICE CG122. Ovarian cancer: recognition and initial management, lampiran RMI I.</p>
+  </div></details>
+</section>
+<section id="s-figo" hidden>
+  <h2>Stadium FIGO</h2>
+  <p class="sub">Pilih organ, lalu pilih baris <b>paling bawah</b> yang sesuai dengan temuan; stadium langsung tampil di kotak atas.</p>
+  <div class="grp"><h3>Organ</h3><div id="fgOs"></div></div>
+  <div class="grp" data-fg="0"><h3>Temuan terluas · serviks (FIGO 2018)</h3><div id="fgCs"></div>
+    <div id="fgCbW" hidden><div class="rl" style="margin-top:12px">Dasar penilaian KGB</div><div id="fgCbs"></div></div></div>
+  <div class="grp" data-fg="1"><h3>Temuan terluas · endometrium (FIGO 2023)</h3><div id="fgEs"></div>
+    <div id="fgEx"><div class="rl" style="margin-top:12px">Histologi</div><div id="fgEhs"></div>
+    <div class="rl" style="margin-top:12px">LVSI</div><div id="fgEls"></div></div>
+    <div class="rl" style="margin-top:12px">Klasifikasi molekuler</div><div id="fgEms"></div></div>
+  <div class="grp" data-fg="2"><h3>Temuan terluas · ovarium, tuba, peritoneum (FIGO 2014)</h3><div id="fgVs"></div></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="fgInt"></p>
+    <table class="itab" id="fgIt"><tr><td>I</td><td id="fgI1"></td></tr><tr><td>II</td><td id="fgI2"></td></tr><tr><td>III</td><td id="fgI3"></td></tr><tr><td>IV</td><td id="fgI4"></td></tr></table>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p><b>Umum.</b> Daftar temuan disusun dari stadium terendah ke tertinggi. Bila beberapa temuan ada, pilih yang paling bawah. Bila ragu antara dua stadium, tetapkan yang lebih rendah.</p>
+    <p><b>Serviks (FIGO 2018).</b> Pencitraan dan patologi boleh dipakai di semua stadium. IA hanya didiagnosis secara mikroskopik; LVSI tidak mengubah stadium. KGB positif (termasuk mikrometastasis) menjadi IIIC berapa pun ukuran tumor, dengan notasi r (pencitraan) atau p (patologi). Batas ukuran: IA1 ≤ 3 mm, IA2 &gt; 3–5 mm, IB1 &gt; 5 mm dan ≤ 2 cm, IB2 &gt; 2–4 cm, IB3 &gt; 4 cm.</p>
+    <p><b>Endometrium (FIGO 2023).</b> Non-agresif = endometrioid derajat 1–2. Agresif = endometrioid derajat 3, serosa, sel jernih, karsinosarkoma, tak berdiferensiasi, campuran, mesonefrik-like, dan musinosa tipe gastrointestinal. LVSI substansial = ≥ 5 pembuluh. IA3 hanya bila endometrioid derajat rendah di uterus dan ovarium dengan invasi miometrium ≤ 50%, tanpa LVSI substansial, tanpa metastasis lain, dan tumor ovarium unilateral tanpa invasi atau ruptur kapsul. Mikrometastasis KGB 0,2–2 mm atau &gt; 200 sel; makrometastasis &gt; 2 mm. Pada stadium I–II, POLEmut menjadi IAm POLEmut dan p53abn dengan invasi miometrium menjadi IICm p53abn. MMRd dan NSMP tidak mengubah stadium, cukup dicatat.</p>
+    <p><b>Ovarium, tuba, peritoneum (FIGO 2014).</b> Ditetapkan secara bedah-patologis. Tidak ada lagi stadium IIC. Keterlibatan kapsul hati atau limpa tanpa parenkim termasuk IIIC; metastasis parenkim termasuk IVB. Catat juga jenis histologinya (mis. serosa derajat tinggi).</p>
+    <p class="ref">Referensi: Bhatla N, Berek JS, Cuello Fredes M, dkk. Revised FIGO staging for carcinoma of the cervix uteri. Int J Gynaecol Obstet 2019;145:129–35. <a href="https://doi.org/10.1002/ijgo.12749">doi:10.1002/ijgo.12749</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/30656645/">PMID 30656645</a>. Berek JS, Matias-Guiu X, Creutzberg C, dkk. FIGO staging of endometrial cancer: 2023. Int J Gynaecol Obstet 2023;162:383–94. <a href="https://doi.org/10.1002/ijgo.14923">doi:10.1002/ijgo.14923</a>; juga J Gynecol Oncol 2023;34:e85, <a href="https://doi.org/10.3802/jgo.2023.34.e85">doi:10.3802/jgo.2023.34.e85</a>. Prat J; FIGO Committee on Gynecologic Oncology. Staging classification for cancer of the ovary, fallopian tube, and peritoneum. Int J Gynaecol Obstet 2014;124:1–5. <a href="https://doi.org/10.1016/j.ijgo.2013.10.001">doi:10.1016/j.ijgo.2013.10.001</a>; terbit ulang di Obstet Gynecol 2015;126:171–4, <a href="https://pubmed.ncbi.nlm.nih.gov/26241270/">PMID 26241270</a>.</p>
+  </div></details>
+</section>
+<section id="s-gtn" hidden>
+  <h2>Skor Prognostik GTN (FIGO 2000)</h2>
+  <p class="sub">Neoplasia trofoblas gestasional: stadium anatomi FIGO dan skor prognostik WHO modifikasi, ditulis sebagai stadium:skor (mis. III:4).</p>
+  <div class="grp"><h3>Stadium anatomi</h3><div id="gtSs"></div></div>
+  <div id="gtForm"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="gtInt"></p>
+    <table class="itab" id="gtIt">
+      <tr><td>≤ 6<br><small>risiko rendah</small></td><td>Kemoterapi agen tunggal (metotreksat atau aktinomisin-D). Angka kesembuhan mendekati 100%.</td></tr>
+      <tr><td>7–12<br><small>risiko tinggi</small></td><td>Kemoterapi kombinasi, umumnya EMA-CO.</td></tr>
+      <tr><td>≥ 13<br><small>risiko sangat tinggi</small></td><td>Ultra-high risk: risiko resistensi dan kematian dini tinggi. Pertimbangkan EP dosis rendah sebagai induksi sebelum EMA-CO atau EMA-EP, dan rujuk ke pusat GTN.</td></tr>
+    </table>
+    <p class="note">Menurut pembaruan FIGO 2021, metastasis hati, otak, atau metastasis luas juga digolongkan ultra-high risk meski skornya di bawah 13. Skor ini tidak dipakai untuk PSTT dan ETT.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <div class="scroll"><table class="ptab">
+      <tr><th>Faktor</th><th>0</th><th>1</th><th>2</th><th>4</th></tr>
+      <tr><td>Usia (tahun)</td><td>&lt; 40</td><td>≥ 40</td><td>–</td><td>–</td></tr>
+      <tr><td>Kehamilan sebelumnya</td><td>Mola</td><td>Abortus</td><td>Aterm</td><td>–</td></tr>
+      <tr><td>Interval (bulan)</td><td>&lt; 4</td><td>4–6</td><td>7–12</td><td>&gt; 12</td></tr>
+      <tr><td>hCG pra-terapi (IU/L)</td><td>&lt; 10³</td><td>10³–&lt; 10⁴</td><td>10⁴–&lt; 10⁵</td><td>≥ 10⁵</td></tr>
+      <tr><td>Tumor terbesar, termasuk uterus</td><td>&lt; 3 cm</td><td>3–4 cm</td><td>≥ 5 cm</td><td>–</td></tr>
+      <tr><td>Lokasi metastasis</td><td>Paru</td><td>Limpa, ginjal</td><td>Saluran cerna</td><td>Hati, otak</td></tr>
+      <tr><td>Jumlah metastasis</td><td>–</td><td>1–4</td><td>5–8</td><td>&gt; 8</td></tr>
+      <tr><td>Kemoterapi gagal</td><td>–</td><td>–</td><td>Agen tunggal</td><td>≥ 2 obat</td></tr>
+    </table></div>
+    <p>Interval dihitung dari akhir kehamilan indeks sampai mulai kemoterapi. Ukuran tumor dan lesi uterus dinilai dengan USG; metastasis paru dihitung dari foto toraks, bukan CT. Bila tidak ada metastasis, lokasi dan jumlah metastasis diberi skor 0. Bila ada beberapa lokasi, pilih yang skornya tertinggi.</p>
+    <p>Stadium I: terbatas pada uterus. II: meluas ke luar uterus tetapi terbatas pada struktur genital (adneksa, vagina, ligamentum latum). III: metastasis paru, dengan atau tanpa keterlibatan traktus genital. IV: semua lokasi metastasis lain.</p>
+    <p class="ref">Referensi: FIGO Oncology Committee. FIGO staging for gestational trophoblastic neoplasia 2000. Int J Gynaecol Obstet 2002;77:285–7. Ngan HYS, Seckl MJ, Berkowitz RS, dkk. Diagnosis and management of gestational trophoblastic disease: 2021 update. Int J Gynaecol Obstet 2021;155 Suppl 1:86–93. <a href="https://doi.org/10.1002/ijgo.13877">doi:10.1002/ijgo.13877</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/34669197/">PMID 34669197</a>.</p>
+  </div></details>
+</section>
+<section id="s-kemo" hidden>
+  <h2>Dosis Kemoterapi</h2>
+  <p class="sub">Hitung LPT, klirens kreatinin, dan dosis tiap obat untuk regimen karboplatin–paklitaksel dan EMA-CO. Selalu cocokkan dengan protokol setempat sebelum diresepkan.</p>
+  <div class="grp"><h3>Data pasien<em id="kcN">–</em></h3><div id="kcV"></div>
+    <div class="rl" style="margin-top:12px">Jenis kelamin</div><div id="kcSx"></div>
+    <div class="rl" style="margin-top:12px">Rumus LPT</div><div id="kcF"></div></div>
+  <div class="grp"><h3>Regimen</h3><div id="kcRs"></div>
+    <div id="kcAw"><div class="rl" style="margin-top:12px">Target AUC karboplatin (mg/mL·menit)</div><div id="kcAs"></div></div>
+    <div class="rl" style="margin-top:12px">Dosis yang diberikan</div><div id="kcDs"></div></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="kcInt"></p>
+    <div class="scroll"><table class="ptab" id="kcT"></table></div>
+    <p class="note"><b>Peringatan:</b> hasil ini alat bantu hitung, bukan resep. Verifikasi dengan protokol institusi, cek darah lengkap, fungsi ginjal dan hati sebelum tiap siklus, dan lakukan pemeriksaan ganda oleh apoteker/perawat onkologi.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p><b>LPT.</b> Mosteller: √(TB cm × BB kg ÷ 3600). DuBois: 0,007184 × BB<sup>0,425</sup> × TB<sup>0,725</sup>. Pakai berat badan aktual. Pembatasan LPT (mis. 2,0 m²) pada obesitas tidak lagi dianjurkan secara rutin; ikuti kebijakan setempat.</p>
+    <p><b>Klirens kreatinin (Cockcroft-Gault).</b> (140 − usia) × BB ÷ (72 × kreatinin mg/dL), dikali 0,85 untuk perempuan.</p>
+    <p><b>Karboplatin (Calvert).</b> Dosis (mg) = AUC × (GFR + 25). GFR dibatasi maksimal 125 mL/menit, sehingga dosis maksimal = AUC × 150 mg (mis. AUC 5 → 750 mg).</p>
+    <p><b>Reduksi dosis.</b> Pilihan persen diterapkan ke semua obat dalam regimen. Dalam praktik, reduksi sering hanya untuk obat tertentu (mis. sesuai toksisitas); sesuaikan per obat bila perlu.</p>
+    <p><b>Jadwal regimen</b> (dosis per pemberian): paklitaksel 175 mg/m² + karboplatin AUC 5–6 tiap 21 hari; dose-dense paklitaksel 80 mg/m² H1, 8, 15 + karboplatin AUC 6 tiap 21 hari. EMA-CO tiap 14 hari: H1 etoposid 100 mg/m², aktinomisin-D 0,5 mg, MTX 100 mg/m² bolus lalu 200 mg/m² infus 12 jam; H2 etoposid 100 mg/m², aktinomisin-D 0,5 mg, asam folinat 15 mg tiap 12 jam × 4 mulai 24 jam setelah MTX dimulai; H8 siklofosfamid 600 mg/m² dan vinkristin 1 mg/m² (maks 2 mg).</p>
+    <p class="ref">Referensi: Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098. <a href="https://pubmed.ncbi.nlm.nih.gov/3657876/">PMID 3657876</a>. Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron 1976;16:31–41. <a href="https://pubmed.ncbi.nlm.nih.gov/1244564/">PMID 1244564</a>. Calvert AH, dkk. Carboplatin dosage: prospective evaluation of a simple formula based on renal function. J Clin Oncol 1989;7:1748–56. <a href="https://pubmed.ncbi.nlm.nih.gov/2681557/">PMID 2681557</a>. Ozols RF, dkk. Carboplatin–paclitaxel vs cisplatin–paclitaxel, GOG 158. J Clin Oncol 2003;21:3194–200. <a href="https://pubmed.ncbi.nlm.nih.gov/12860964/">PMID 12860964</a>. Katsumata N, dkk. Dose-dense paclitaxel + carboplatin (JGOG 3016). Lancet 2009;374:1331–8; <a href="https://clinicaltrials.gov/study/NCT00226915">NCT00226915</a>. Ngan HYS, dkk. Gestational trophoblastic disease: 2021 update. Int J Gynaecol Obstet 2021;155 Suppl 1:86–93. <a href="https://pubmed.ncbi.nlm.nih.gov/34669197/">PMID 34669197</a> (EMA-CO).</p>
+  </div></details>
+</section>
+<section id="s-popq" hidden>
+  <h2>POP-Q (prolaps organ panggul)</h2>
+  <p class="sub">Isi dalam cm, diukur saat Valsalva maksimal (kecuali tvl). Negatif = di atas himen, positif = di bawah himen.</p>
+  <div class="grp"><h3>Pengukuran<em id="qN">–</em></h3>
+    <div class="qgrid" id="qGrid"></div>
+    <label class="chk"><input type="checkbox" id="qHyst"><span>Pasca-histerektomi (titik D tidak diukur; C = puncak vagina/cuff)</span></label>
+    <p class="hint" id="qWarn" hidden></p>
+  </div>
+  <div class="grp int"><h3>Diagnosis</h3>
+    <div class="verdict"><b id="qDx">–</b><span id="qInt"></span></div>
+    <table id="qSum" style="margin-top:8px"></table>
+  </div>
+  <div class="grp int"><h3>Kriteria grade (stadium POP-Q)</h3>
+    <table class="itab" id="qIt">
+      <tr><td>Stadium 0</td><td>Tidak ada prolaps: Aa, Ba, Ap, Bp semuanya −3 cm, dan C atau D ≤ −(tvl − 2) cm.</td></tr>
+      <tr><td>Stadium I</td><td>Kriteria stadium 0 tidak terpenuhi, tetapi bagian prolaps paling distal masih lebih dari 1 cm di atas himen (&lt; −1 cm).</td></tr>
+      <tr><td>Stadium II</td><td>Bagian paling distal antara 1 cm di atas dan 1 cm di bawah himen (−1 sampai +1 cm).</td></tr>
+      <tr><td>Stadium III</td><td>Bagian paling distal lebih dari 1 cm di bawah himen (&gt; +1 cm), tetapi kurang dari (tvl − 2) cm.</td></tr>
+      <tr><td>Stadium IV</td><td>Eversi lengkap atau hampir lengkap: bagian paling distal ≥ (tvl − 2) cm.</td></tr>
+    </table>
+    <p class="note">Grade tiap kompartemen memakai batas yang sama dengan stadium POP-Q, diterapkan pada titik terendah kompartemen itu: anterior (Aa, Ba) → sistokel, apikal (C, D) → prolaps uteri atau prolaps puncak vagina, posterior (Ap, Bp) → rektokel. Penurunan dinding posterior atas juga bisa berupa enterokel; bedakan secara klinis.</p>
+    <p class="note">Stadium menggambarkan anatomi. Keputusan tata laksana (observasi, latihan otot dasar panggul, pesarium, atau operasi) ditentukan terutama oleh keluhan dan keinginan pasien, bukan stadium saja. Kompartemen yang paling turun membantu memilih jenis koreksi.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table class="sd">
+      <tr><td>Aa</td><td>Dinding vagina anterior, garis tengah, 3 cm proksimal dari meatus uretra eksternus. Rentang −3 sampai +3 cm.</td></tr>
+      <tr><td>Ba</td><td>Titik paling distal dari sisa dinding anterior atas (antara Aa dan forniks anterior/cuff). Rentang −3 sampai +tvl. Tanpa prolaps = −3.</td></tr>
+      <tr><td>C</td><td>Tepi paling distal serviks, atau cuff vagina pasca-histerektomi. Rentang ±tvl.</td></tr>
+      <tr><td>D</td><td>Forniks posterior (setinggi insersi ligamentum uterosakral). Tidak diukur pasca-histerektomi. Membedakan elongasi serviks (C jauh lebih rendah dari D).</td></tr>
+      <tr><td>Ap</td><td>Dinding vagina posterior, garis tengah, 3 cm proksimal dari himen. Rentang −3 sampai +3 cm.</td></tr>
+      <tr><td>Bp</td><td>Titik paling distal dari sisa dinding posterior atas. Rentang −3 sampai +tvl. Tanpa prolaps = −3.</td></tr>
+      <tr><td>gh</td><td>Hiatus genital: dari tengah meatus uretra eksternus ke himen garis tengah posterior.</td></tr>
+      <tr><td>pb</td><td>Badan perineum: dari tepi posterior hiatus genital ke tengah lubang anus.</td></tr>
+      <tr><td>tvl</td><td>Panjang vagina total: kedalaman maksimal vagina saat C atau D direposisi ke posisi normal; diukur tanpa Valsalva.</td></tr>
+    </table>
+    <p>Pencatatan biasanya dalam grid 3 × 3: baris atas Aa · Ba · C, baris tengah gh · pb · tvl, baris bawah Ap · Bp · D. Nilai gh dan pb tidak dipakai untuk menentukan stadium.</p>
+    <p class="ref">Referensi: Bump RC, dkk. The standardization of terminology of female pelvic organ prolapse and pelvic floor dysfunction. Am J Obstet Gynecol 1996;175:10–7. Haylen BT, dkk. An IUGA/ICS joint report on the terminology for female pelvic organ prolapse. Int Urogynecol J 2016;27:165–94.</p>
+  </div></details>
+</section>
+<section id="s-imt" hidden>
+  <h2>Indeks Massa Tubuh (IMT)</h2>
+  <p class="sub">IMT = berat badan (kg) ÷ tinggi badan (m)². Pada kehamilan, IMT dihitung dari berat badan sebelum hamil untuk menentukan target kenaikan berat badan.</p>
+  <div class="grp"><h3>Status kehamilan</h3><div id="bModeW"></div></div>
+  <div class="grp"><h3>Pengukuran<em id="bN">–</em></h3>
+    <div class="row"><div class="rl">Tinggi badan</div><div class="num-in"><input data-n="bTb" type="number" inputmode="decimal" min="0" step="any" placeholder="mis. 155" aria-label="Tinggi badan, cm"><span>cm</span></div></div>
+    <div class="row"><div class="rl" id="bBbL">Berat badan</div><div class="num-in"><input data-n="bBb" type="number" inputmode="decimal" min="0" step="any" placeholder="mis. 52" aria-label="Berat badan, kg"><span>kg</span></div></div>
+    <p class="hint" id="bWarn" hidden></p>
+  </div>
+  <div class="grp" id="bPreg" hidden><h3>Kehamilan saat ini<em id="bGn">–</em></h3>
+    <div class="row"><div class="rl">Jumlah janin</div><div id="bTwinW"></div></div>
+    <div class="row"><div class="rl">Berat badan sekarang <small>(opsional)</small></div><div class="num-in"><input data-n="bNow" type="number" inputmode="decimal" min="0" step="any" placeholder="mis. 58" aria-label="Berat badan sekarang, kg"><span>kg</span></div></div>
+    <div class="row"><div class="rl">Usia kehamilan <small>(opsional)</small></div><div class="num-in"><input data-n="bUk" type="number" inputmode="decimal" min="0" max="44" step="any" placeholder="mis. 24" aria-label="Usia kehamilan, minggu"><span>minggu</span></div></div>
+    <p class="note" id="bUkN">Bila dikosongkan, usia kehamilan diambil dari tab UK (jika sudah diisi).</p>
+  </div>
+  <div class="grp"><h3>Klasifikasi IMT</h3><div id="bClsW"></div>
+    <p class="note">Asia-Pasifik memakai ambang lebih rendah karena risiko metabolik orang Asia meningkat pada IMT yang lebih rendah. Target kenaikan BB hamil (IOM) selalu memakai kategori WHO.</p></div>
+  <div class="grp"><h3>Perhitungan</h3><table id="bSum"></table></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="bInt"></p>
+    <table class="itab" id="bIt"></table>
+    <div id="bIomW" hidden>
+      <div class="side">Rekomendasi kenaikan BB selama hamil (IOM 2009)</div>
+      <table class="itab" id="bIom"></table>
+      <p class="note">Laju mingguan berlaku untuk trimester II–III, dengan asumsi kenaikan 0,5–2 kg pada trimester I. Untuk kehamilan gemelli, IOM hanya memberi rentang total (rekomendasi sementara) dan tidak ada rekomendasi untuk IMT &lt; 18,5.</p>
+    </div>
+    <p class="note">IMT adalah alat penapis, bukan diagnosis. IMT tidak membedakan massa otot dan lemak, serta tidak menilai sebaran lemak; pertimbangkan lingkar pinggang dan penilaian klinis.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p><b>Pengukuran:</b> tinggi badan tanpa alas kaki (cm), berat badan dengan pakaian ringan (kg). IMT = BB ÷ (TB/100)².</p>
+    <p><b>BB sebelum hamil:</b> pakai BB yang tercatat sebelum hamil atau BB yang dilaporkan ibu. Bila tidak ada, BB pada kunjungan trimester I dapat dipakai sebagai perkiraan.</p>
+    <table class="sd">
+      <tr><td>WHO internasional</td><td>&lt; 18,5 BB kurang · 18,5–24,9 normal · 25,0–29,9 praobesitas · 30,0–34,9 obesitas I · 35,0–39,9 obesitas II · ≥ 40 obesitas III.</td></tr>
+      <tr><td>Asia-Pasifik</td><td>&lt; 18,5 BB kurang · 18,5–22,9 normal · 23,0–24,9 BB lebih (berisiko) · 25,0–29,9 obesitas I · ≥ 30 obesitas II.</td></tr>
+      <tr><td>Target pada usia kehamilan</td><td>Batas bawah = 0,5 kg + (UK − 13) × laju terendah; batas atas = 2 kg + (UK − 13) × laju tertinggi. Pada UK ≤ 13 minggu, target 0,5–2 kg.</td></tr>
+    </table>
+    <p class="ref">Referensi: WHO. Obesity: preventing and managing the global epidemic. Report of a WHO consultation. WHO Tech Rep Ser 2000;894:i–xii, 1–253. <a href="https://pubmed.ncbi.nlm.nih.gov/11234459/">PMID 11234459</a>. WHO Western Pacific Region, IASO, IOTF. The Asia-Pacific perspective: redefining obesity and its treatment. Sydney: Health Communications Australia; 2000. WHO Expert Consultation. Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. Lancet 2004;363:157–63. <a href="https://doi.org/10.1016/S0140-6736(03)15268-3">doi:10.1016/S0140-6736(03)15268-3</a>. Institute of Medicine and National Research Council. Weight Gain During Pregnancy: Reexamining the Guidelines. Washington, DC: National Academies Press; 2009. <a href="https://doi.org/10.17226/12584">doi:10.17226/12584</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/20669500/">PMID 20669500</a>.</p>
+  </div></details>
+</section>
+
+<section id="s-hpl" hidden>
+  <h2>Usia Kehamilan &amp; Taksiran Persalinan (HPL)</h2>
+  <p class="sub">Hari perkiraan lahir dan usia kehamilan hari ini.</p>
+  <div class="grp"><h3>Data yang dimasukkan</h3><div id="hMW"></div>
+    <div class="row" id="hSikR"><div class="rl">Panjang siklus haid</div><div class="num-in"><input data-n="hSik" type="number" inputmode="numeric" min="21" max="45" step="1" placeholder="28" aria-label="Panjang siklus haid, hari"><span>hari</span></div></div>
+    <div class="row" id="hDR"><div class="rl" id="hDL">Tanggal</div><div class="num-in"><input data-n="hD" type="date" aria-label="Tanggal"></div></div>
+    <div class="row" id="hWR"><div class="rl" id="hWL">Usia kehamilan</div><div class="num-in"><input data-n="hW" type="number" inputmode="numeric" min="0" max="44" step="1" placeholder="mgg" aria-label="Usia kehamilan, minggu"><span>mgg</span><input data-n="hH" type="number" inputmode="numeric" min="0" max="6" step="1" placeholder="0" aria-label="Usia kehamilan, hari"><span>hari</span></div></div>
+    <p class="hint" id="hWarn" hidden></p>
+  </div>
+  <div class="grp"><h3>Hasil</h3><table id="hSum"></table></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="hInt"></p>
+    <table class="itab" id="hIt">
+      <tr><td>Trimester I<br><small>0–13 6/7 mgg</small></td><td>Waktu terbaik menetapkan usia kehamilan (CRL).</td></tr>
+      <tr><td>Trimester II<br><small>14 0/7–27 6/7</small></td><td>Penanggalan dengan biometri bila belum ada USG trimester I.</td></tr>
+      <tr><td>Trimester III<br><small>28 0/7–36 6/7</small></td><td>Preterm bila lahir sebelum 37 minggu.</td></tr>
+      <tr><td>Aterm dini<br><small>37 0/7–38 6/7</small></td><td>Early term.</td></tr>
+      <tr><td>Aterm penuh<br><small>39 0/7–40 6/7</small></td><td>Full term.</td></tr>
+      <tr><td>Aterm lanjut<br><small>41 0/7–41 6/7</small></td><td>Late term.</td></tr>
+      <tr><td>Postterm<br><small>≥ 42 0/7</small></td><td>Kehamilan lewat waktu.</td></tr>
+    </table>
+  </div>
+  <details class="guide"><summary>HPHT atau USG? (kriteria ACOG)</summary><div class="gb">
+    <p>Isi bila ada HPHT dan USG sekaligus. HPL diubah ke USG bila selisih usia kehamilan melebihi batas ACOG.</p>
+    <div class="row"><div class="rl">HPHT</div><div class="num-in"><input data-n="hcL" type="date" aria-label="HPHT untuk perbandingan"></div></div>
+    <div class="row"><div class="rl">Tanggal USG</div><div class="num-in"><input data-n="hcU" type="date" aria-label="Tanggal USG untuk perbandingan"></div></div>
+    <div class="row"><div class="rl">Usia kehamilan menurut USG</div><div class="num-in"><input data-n="hcW" type="number" inputmode="numeric" min="4" max="42" step="1" placeholder="mgg" aria-label="Usia kehamilan USG, minggu"><span>mgg</span><input data-n="hcH" type="number" inputmode="numeric" min="0" max="6" step="1" placeholder="0" aria-label="Usia kehamilan USG, hari"><span>hari</span></div></div>
+    <div class="verdict" style="margin-top:12px"><b id="hcV">–</b><span id="hcS"></span></div>
+    <table>
+      <tr><th>UK saat USG</th><th class="n">Pakai USG bila selisih</th></tr>
+      <tr><td>≤ 8 6/7 mgg</td><td class="n">&gt; 5 hari</td></tr>
+      <tr><td>9 0/7–15 6/7 mgg</td><td class="n">&gt; 7 hari</td></tr>
+      <tr><td>16 0/7–21 6/7 mgg</td><td class="n">&gt; 10 hari</td></tr>
+      <tr><td>22 0/7–27 6/7 mgg</td><td class="n">&gt; 14 hari</td></tr>
+      <tr><td>≥ 28 0/7 mgg</td><td class="n">&gt; 21 hari</td></tr>
+    </table>
+  </div></details>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table class="sd">
+      <tr><td>HPHT</td><td>Aturan Naegele: HPHT + 7 hari − 3 bulan + 1 tahun. Bila siklus bukan 28 hari, HPL digeser sebanyak selisihnya.</td></tr>
+      <tr><td>UK hari ini</td><td>HPL = hari ini + (280 hari − UK).</td></tr>
+      <tr><td>UK pada tanggal lain</td><td>Mis. dari USG terdahulu: HPL = tanggal USG + (280 hari − UK saat USG). Pakai USG paling awal; CRL trimester I paling akurat.</td></tr>
+      <tr><td>Tanggal konsepsi</td><td>HPL = konsepsi + 266 hari.</td></tr>
+      <tr><td>HPL</td><td>Usia kehamilan = 280 hari − sisa hari menuju HPL.</td></tr>
+    </table>
+    <p>Setelah HPL ditetapkan dari HPHT dan/atau USG paling awal, HPL sebaiknya tidak diubah oleh USG berikutnya. Pada IVF, HPL ditentukan dari usia embrio dan tanggal transfer.</p>
+    <p class="ref">Referensi: Committee Opinion No 700: Methods for estimating the due date. Obstet Gynecol 2017;129:e150–4. <a href="https://pubmed.ncbi.nlm.nih.gov/28426621/">PMID 28426621</a>. ACOG Committee Opinion No 579: Definition of term pregnancy. Obstet Gynecol 2013;122:1139–40. <a href="https://pubmed.ncbi.nlm.nih.gov/24150030/">PMID 24150030</a>.</p>
+  </div></details>
+</section>
+<section id="s-za" hidden>
+  <h2>Skor Zatuchni-Andros</h2>
+  <p class="sub">Prognosis persalinan pervaginam pada presentasi bokong aterm, dinilai saat masuk persalinan.</p>
+  <div id="zaForm"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="zaInt"></p>
+    <table class="itab" id="zaIt">
+      <tr><td>≤ 3</td><td>Prognosis pervaginam buruk; morbiditas janin tinggi. Seksio sesarea dianjurkan.</td></tr>
+      <tr><td>4</td><td>Meragukan; evaluasi ulang dengan cermat sebelum memutuskan cara persalinan.</td></tr>
+      <tr><td>≥ 5</td><td>Persalinan pervaginam dapat dipertimbangkan bila syarat lain terpenuhi.</td></tr>
+    </table>
+    <p class="note">Skor tinggi tidak menjamin persalinan pervaginam berhasil. Keputusan persalinan bokong pervaginam tetap memerlukan seleksi ketat (jenis bokong, taksiran berat janin, kepala fleksi, panggul memadai), penolong berpengalaman, dan persetujuan pasien.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table>
+      <tr><th>Parameter</th><th class="n">0 / 1 / 2</th></tr>
+      <tr><td>Paritas</td><td class="n">Primigravida / multipara / –</td></tr>
+      <tr><td>Usia kehamilan</td><td class="n">≥ 39 / 38 / ≤ 37 mgg</td></tr>
+      <tr><td>Taksiran berat janin</td><td class="n">&gt; 3.630 / 3.176–3.630 / &lt; 3.176 g</td></tr>
+      <tr><td>Riwayat bokong &gt; 2.500 g</td><td class="n">Tidak ada / 1 / ≥ 2</td></tr>
+      <tr><td>Pembukaan serviks</td><td class="n">≤ 2 / 3 / ≥ 4 cm</td></tr>
+      <tr><td>Stasion</td><td class="n">≤ −3 / −2 / ≥ −1</td></tr>
+    </table>
+    <p>Nilai pembukaan dan stasion dari periksa dalam saat masuk. Batas berat janin berasal dari satuan pon (8 lb dan 7 lb).</p>
+    <p class="ref">Referensi: Zatuchni GI, Andros GJ. Prognostic index for vaginal delivery in breech presentation at term: prospective study. Am J Obstet Gynecol 1967;98:854–7. <a href="https://pubmed.ncbi.nlm.nih.gov/6027715/">PMID 6027715</a>. Zatuchni GI, Andros GJ. 500 consecutive term breech deliveries: use of the Zatuchni-Andros prognostic scoring index. <a href="https://pubmed.ncbi.nlm.nih.gov/5416707/">PMID 5416707</a>.</p>
+  </div></details>
+</section>
+
+<section id="s-bishop" hidden>
+  <h2>Skor Bishop</h2>
+  <p class="sub">Kematangan serviks sebelum induksi persalinan.</p>
+  <div id="biForm"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="biInt"></p>
+    <table class="itab" id="biIt">
+      <tr><td>≤ 6</td><td>Serviks belum matang (unfavorable). Pertimbangkan pematangan serviks (prostaglandin atau kateter balon) sebelum induksi.</td></tr>
+      <tr><td>7–8</td><td>Peralihan; keberhasilan induksi lebih baik daripada skor ≤ 6.</td></tr>
+      <tr><td>≥ 9</td><td>Serviks matang: peluang persalinan pervaginam setelah induksi mirip persalinan spontan.</td></tr>
+    </table>
+    <p class="note">ACOG: serviks belum matang umumnya didefinisikan skor ≤ 6; bila skor &gt; 8, peluang persalinan pervaginam setelah induksi serupa dengan persalinan spontan.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <table>
+      <tr><th>Komponen</th><th class="n">0 / 1 / 2 / 3</th></tr>
+      <tr><td>Pembukaan (cm)</td><td class="n">Tertutup / 1–2 / 3–4 / ≥ 5</td></tr>
+      <tr><td>Pendataran (%)</td><td class="n">0–30 / 40–50 / 60–70 / ≥ 80</td></tr>
+      <tr><td>Stasion</td><td class="n">−3 / −2 / −1, 0 / +1, +2</td></tr>
+      <tr><td>Konsistensi</td><td class="n">Keras / sedang / lunak</td></tr>
+      <tr><td>Posisi serviks</td><td class="n">Posterior / tengah / anterior</td></tr>
+    </table>
+    <p>Total 0–13. Stasion memakai skala −3 sampai +3.</p>
+    <p class="ref">Referensi: Bishop EH. Pelvic scoring for elective induction. Obstet Gynecol 1964;24:266–8. ACOG Practice Bulletin No. 107: Induction of labor. Obstet Gynecol 2009;114:386–97. <a href="https://pubmed.ncbi.nlm.nih.gov/19623003/">PMID 19623003</a>.</p>
+  </div></details>
+</section>
+<section id="s-meows" hidden>
+  <h2>MEOWS</h2>
+  <p class="sub">Modified Early Obstetric Warning Score: deteksi dini perburukan ibu hamil dan nifas.</p>
+  <div class="grp"><h3>Tanda vital<em id="mwN">–</em></h3><div id="mwV"></div></div>
+  <div class="grp"><h3>Pengamatan klinis</h3><div id="mwC"></div></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="mwInt"></p>
+    <table class="itab" id="mwIt">
+      <tr><td>Tidak memicu<br><small>semua putih / 1 kuning</small></td><td>Lanjutkan observasi sesuai jadwal; ulangi lebih sering bila ada parameter kuning.</td></tr>
+      <tr><td>Memicu<br><small>≥ 1 merah atau ≥ 2 kuning</small></td><td>Segera laporkan ke dokter/bidan senior untuk evaluasi dan tingkatkan frekuensi observasi.</td></tr>
+    </table>
+    <p class="note">Pada studi validasi Singh dkk. (676 pasien), pemicu MEOWS memprediksi morbiditas obstetri dengan sensitivitas 89% dan spesifisitas 79% (NPP 39%, NPN 98%). MEOWS membantu, bukan menggantikan, penilaian klinis.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <div class="scroll"><table class="ptab">
+      <tr><th>Parameter</th><th>Putih</th><th>Kuning</th><th>Merah</th></tr>
+      <tr><td>Napas (x/mnt)</td><td>10–20</td><td>21–30</td><td>&lt; 10 atau &gt; 30</td></tr>
+      <tr><td>SpO₂ (%)</td><td>95–100</td><td>–</td><td>&lt; 95</td></tr>
+      <tr><td>Suhu (°C)</td><td>36–38</td><td>35–&lt; 36</td><td>&gt; 38 atau &lt; 35</td></tr>
+      <tr><td>Nadi (x/mnt)</td><td>50–100</td><td>&gt; 100–120 atau 40–&lt; 50</td><td>&lt; 40 atau &gt; 120</td></tr>
+      <tr><td>Sistolik (mmHg)</td><td>100–140</td><td>90–&lt; 100 atau &gt; 140–160</td><td>&lt; 90 atau &gt; 160</td></tr>
+      <tr><td>Diastolik (mmHg)</td><td>&lt; 90</td><td>90–100</td><td>&gt; 100</td></tr>
+      <tr><td>Proteinuria</td><td>Negatif–trace</td><td>+1 s/d +2</td><td>&gt; +2</td></tr>
+      <tr><td>Air ketuban</td><td>Jernih</td><td>–</td><td>Hijau</td></tr>
+      <tr><td>Respons neurologis</td><td>Sadar</td><td>Respons suara</td><td>Respons nyeri / tidak respons</td></tr>
+      <tr><td>Lokia</td><td>Normal</td><td>Banyak / berbau</td><td>–</td></tr>
+      <tr><td>Kesan umum</td><td>Tampak baik</td><td>Tampak sakit</td><td>–</td></tr>
+    </table></div>
+    <p>Parameter yang tidak relevan (mis. air ketuban setelah persalinan, lokia sebelum persalinan) dibiarkan pada pilihan normal.</p>
+    <p class="ref">Referensi: Singh S, McGlennan A, England A, Simons R. A validation study of the CEMACH recommended modified early obstetric warning system (MEOWS). Anaesthesia 2012;67:12–8. <a href="https://doi.org/10.1111/j.1365-2044.2011.06896.x">doi:10.1111/j.1365-2044.2011.06896.x</a>. Singhal S, dkk. Use of the modified early obstetric warning system chart as a predictor of peri-partum obstetric morbidity in a rural teaching institute. J Family Med Prim Care 2022;11:7644–51. <a href="https://pubmed.ncbi.nlm.nih.gov/36994023/">PMID 36994023</a>.</p>
+  </div></details>
+</section>
+<section id="s-kspr" hidden>
+  <h2>Skor Poedji Rochjati (KSPR)</h2>
+  <p class="sub">Kartu Skor Poedji Rochjati: skrining antenatal faktor risiko untuk menentukan tempat dan penolong persalinan. Centang faktor yang ada; skor awal ibu hamil = 2.</p>
+  <div id="kpF"></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="kpInt"></p>
+    <table class="itab" id="kpIt">
+      <tr><td>KRR<br><small>skor 2 · hijau</small></td><td>Kehamilan risiko rendah. Persalinan dapat di polindes/puskesmas (atau rumah) oleh bidan; rujukan tidak diperlukan.</td></tr>
+      <tr><td>KRT<br><small>skor 6–10 · kuning</small></td><td>Kehamilan risiko tinggi. Persalinan oleh bidan atau dokter di polindes, puskesmas, atau rumah sakit; rujuk berencana bila perlu.</td></tr>
+      <tr><td>KRST<br><small>skor ≥ 12 · merah</small></td><td>Kehamilan risiko sangat tinggi. Persalinan oleh dokter (spesialis) di rumah sakit; rujukan terencana sejak hamil.</td></tr>
+    </table>
+    <p class="note">Ada faktor kelompok III (perdarahan atau preeklampsia berat/eklampsia) berarti gawat darurat obstetri: rujuk segera ke rumah sakit (rujukan tepat waktu), berapa pun skornya.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p>Setiap ibu hamil mendapat skor awal 2. Tiap faktor risiko bernilai 4, kecuali bekas operasi sesar, letak sungsang, letak lintang, perdarahan dalam kehamilan ini, dan preeklampsia berat/kejang yang bernilai 8. Jumlahkan semua skor.</p>
+    <div class="scroll"><table class="ptab">
+      <tr><th>Kelompok</th><th>Isi</th></tr>
+      <tr><td>I · APGO</td><td>Ada potensi gawat obstetri: faktor 1–10 (riwayat dan keadaan ibu). Perlu KIE dan pemantauan sejak awal kehamilan.</td></tr>
+      <tr><td>II · AGO</td><td>Ada gawat obstetri: faktor 11–18 (penyakit ibu dan kelainan kehamilan saat ini). Perlu perawatan dan rujukan berencana.</td></tr>
+      <tr><td>III · AGDO</td><td>Ada gawat darurat obstetri: faktor 19–20. Rujuk segera.</td></tr>
+    </table></div>
+    <p>Skrining dilakukan pada setiap kunjungan antenatal (minimal sekali tiap trimester) karena faktor risiko dapat muncul belakangan, misalnya letak sungsang atau preeklampsia. Karena tiap faktor bernilai 4 atau 8, skor total selalu genap: 2, 6, 10, 14, dan seterusnya.</p>
+    <p class="ref">Referensi: Rochjati P. Skrining Antenatal pada Ibu Hamil: Pengenalan Faktor Risiko. Surabaya: Airlangga University Press; 2003 (buku, tanpa DOI/PubMed). Kartu skor ini dipakai dalam Buku KIA Kementerian Kesehatan RI. Ulasan: Sihotang J, Hidayatullah A. Kartu Skor Poedji Rochyati in the Indonesian maternal referral system. Majalah Obstetri &amp; Ginekologi 2024;32(1):44–53. <a href="https://doi.org/10.20473/mog.V32I12024.44-53">doi:10.20473/mog.V32I12024.44-53</a>. Belum ditemukan studi validasi KSPR yang terindeks PubMed.</p>
+  </div></details>
+</section>
+<section id="s-mec" hidden>
+  <h2>Roda Kelayakan Medis KB (WHO MEC)</h2>
+  <p class="sub">Putar roda (geser ke kiri/kanan) sampai kondisi klien berada di jendela. Kategori tiap metode tampil berwarna di kotak atas, atau ketik nama kondisi di kolom pencarian.</p>
+  <div class="wheel-wrap"><svg id="kbW" viewBox="0 0 360 336" role="slider" tabindex="0" aria-label="Roda kondisi klien"></svg></div>
+  <div class="wheel-ctl">
+    <button type="button" class="btn ghost" id="kbPrev" aria-label="Kondisi sebelumnya">◀</button>
+    <select id="kbSel" aria-label="Pilih kondisi"></select>
+    <button type="button" class="btn ghost" id="kbNext" aria-label="Kondisi berikutnya">▶</button>
+  </div>
+  <div class="grp"><h3 id="kbT">–</h3><div class="kbg" id="kbG"></div><p class="note" id="kbGrp"></p></div>
+  <div class="grp int"><h3>Interpretasi</h3>
+    <p class="lead" id="kbInt"></p>
+    <table class="itab">
+      <tr><td><span class="kc k1">1</span></td><td>Tidak ada pembatasan; metode dapat dipakai dalam keadaan apa pun.</td></tr>
+      <tr><td><span class="kc k2">2</span></td><td>Manfaat umumnya melebihi risiko; metode umumnya dapat dipakai.</td></tr>
+      <tr><td><span class="kc k3">3</span></td><td>Risiko umumnya melebihi manfaat; tidak dianjurkan kecuali metode lain yang lebih sesuai tidak tersedia atau tidak dapat diterima.</td></tr>
+      <tr><td><span class="kc k4">4</span></td><td>Risiko kesehatan tidak dapat diterima; metode tidak boleh dipakai.</td></tr>
+    </table>
+    <p class="note">Bila penilaian klinis terbatas: kategori 1–2 berarti boleh, kategori 3–4 berarti jangan. Kategori 2 dan 3 memerlukan penilaian klinis dan tindak lanjut yang cermat.</p>
+  </div>
+  <details class="guide"><summary>Panduan penilaian</summary><div class="gb">
+    <p><b>I · C</b> = kategori saat memulai (inisiasi) · saat melanjutkan metode yang sudah dipakai. Misalnya "I 4 · C 2" pada PID untuk AKDR: jangan memasang AKDR baru, tetapi AKDR yang sudah terpasang dapat dipertahankan sambil diobati.</p>
+    <p><b>3/4 atau 2/3</b> berarti kategori bergantung pada derajat atau situasi (mis. jumlah dan beratnya faktor risiko); lihat catatan kaki MEC. <b>–</b> berarti kondisi tidak berlaku untuk metode itu (mis. waktu pemasangan AKDR).</p>
+    <table class="sd">
+      <tr><td>KOK</td><td>Kontrasepsi hormonal kombinasi: pil (COC), koyo (P), cincin vagina (CVR)</td></tr>
+      <tr><td>CIC</td><td>Suntik kombinasi bulanan</td></tr>
+      <tr><td>POP</td><td>Pil progestin (minipil)</td></tr>
+      <tr><td>DMPA</td><td>Suntik progestin DMPA (IM/SK) atau NET-EN</td></tr>
+      <tr><td>Imp</td><td>Implan LNG/ETG</td></tr>
+      <tr><td>Cu / LNG</td><td>AKDR tembaga / AKDR levonorgestrel</td></tr>
+    </table>
+    <p>Kondisi yang tidak ada di roda umumnya kategori 1 untuk semua metode atau termasuk metode lain (barier, MAL, sterilisasi, kontrasepsi darurat); lihat dokumen lengkap.</p>
+    <p class="ref">Referensi: World Health Organization. Medical eligibility criteria for contraceptive use, 6th ed. Geneva: WHO; 2025. ISBN 978-92-4-011558-3. Tabel 5.12 (Summary table). <a href="https://www.ncbi.nlm.nih.gov/books/NBK619474/">NCBI Bookshelf NBK619474</a>. Ringkasan pembaruan: BMJ Sex Reprod Health 2025;51(Suppl 1):s1–3. <a href="https://doi.org/10.1136/bmjsrh-2025-202836">doi:10.1136/bmjsrh-2025-202836</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/41184157/">PMID 41184157</a>.</p>
+  </div></details>
+</section>
+<footer class="foot">
+  <p>Dibuat oleh <b>dr. Hamka Balulu</b>, 2026. Alat bantu hitung untuk tenaga kesehatan; hasil tidak menggantikan penilaian klinis maupun pemeriksaan oleh ahli.</p>
+</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=v=>String(Math.round(v*100)/100).replace('.',',');
+/* ---------- rASRM ---------- */
+const SZ=['Tidak ada','< 1 cm','1–3 cm','> 3 cm'];
+const EN=['Tidak ada','< 1/3','1/3–2/3','> 2/3'];
+const FIL=[0,1,2,4],DEN=[0,4,8,16];
+const G=[
+ {t:'Endometriosis peritoneum',rows:[['pS','Superfisial',SZ,[0,1,2,4]],['pD','Dalam',SZ,[0,2,4,6]]]},
+ {t:'Endometriosis ovarium kanan',rows:[['oRS','Superfisial',SZ,[0,1,2,4]],['oRD','Dalam',SZ,[0,4,16,20]]]},
+ {t:'Endometriosis ovarium kiri',rows:[['oLS','Superfisial',SZ,[0,1,2,4]],['oLD','Dalam',SZ,[0,4,16,20]]]},
+ {t:'Obliterasi kavum Douglas posterior',rows:[['cds','Obliterasi',['Tidak ada','Parsial','Komplet'],[0,4,40]]]},
+ {t:'Adhesi ovarium kanan',rows:[['aoRF','Tipis (filmy) · luas selubung',EN,FIL],['aoRD','Padat (dense) · luas selubung',EN,DEN]]},
+ {t:'Adhesi ovarium kiri',rows:[['aoLF','Tipis (filmy) · luas selubung',EN,FIL],['aoLD','Padat (dense) · luas selubung',EN,DEN]]},
+ {t:'Adhesi tuba kanan',rows:[['atRF','Tipis (filmy) · luas selubung',EN,FIL],['atRD','Padat (dense) · luas selubung',EN,DEN]],fim:'fR',d:'atRD'},
+ {t:'Adhesi tuba kiri',rows:[['atLF','Tipis (filmy) · luas selubung',EN,FIL],['atLD','Padat (dense) · luas selubung',EN,DEN]],fim:'fL',d:'atLD'}
+];
+const ROW={};G.forEach(g=>g.rows.forEach(r=>ROW[r[0]]=r));
+const LES=['pS','pD','oRS','oRD','oLS','oLD'];
+const ADH=['aoRF','aoRD','aoLF','aoLD','atRF','atRD','atLF','atLD'];
+const STAGES=[[1,5,'Stadium I · minimal'],[6,15,'Stadium II · ringan'],[16,40,'Stadium III · sedang'],[41,178,'Stadium IV · berat']];
+/* ---------- EFI ---------- */
+const EH=[
+ {id:'age',t:'Usia',opts:['≤ 35 th','36–39 th','≥ 40 th'],pts:[2,1,0]},
+ {id:'inf',t:'Lama infertilitas',opts:['≤ 3 th','> 3 th'],pts:[2,0]},
+ {id:'prg',t:'Riwayat kehamilan sebelumnya',opts:['Ya','Tidak'],pts:[1,0]}
+];
+const LFO=['Normal','Ringan','Sedang','Berat','Nonfungsi'];
+const PARTS=[['T','Tuba'],['F','Fimbria'],['O','Ovarium']];
+const PR=[[0,2,10,3,16],[3,4,18,12,24],[5,6,44,26,63],[7,8,55,47,64],[9,10,69,58,79]];
+const prOf=v=>v==null?null:PR.find(p=>v>=p[0]&&v<=p[1]);
+/* ---------- PAI ---------- */
+const PAI=[
+ {id:'paCS',t:'Riwayat seksio sesarea',opts:['0–1 kali','≥ 2 kali'],pts:[0,3]},
+ {id:'paLac',t:'Lakuna plasenta (Finberg)',opts:['Grade 0','Grade 1','Grade 2','Grade 3'],pts:[0,0,1,3.5]},
+ {id:'paMyo',t:'Miometrium tersempit, potongan sagital',opts:['> 5 mm','> 3–5 mm','> 1–3 mm','≤ 1 mm'],pts:[0,0.25,0.5,1]},
+ {id:'paAnt',t:'Plasenta previa anterior',opts:['Tidak','Ya'],pts:[0,1]},
+ {id:'paBr',t:'Bridging vessels',opts:['Tidak','Ya'],pts:[0,0.5]}
+];
+const PAIT=[[0,1,'5 (1–15)','100 (88–100)','19 (10–31)','38 (27–49)','100 (72–100)'],[1,1,'10 (4–22)','97 (82–100)','47 (34–61)','47 (34–61)','97 (82–100)'],[2,2,'19 (10–32)','93 (77–99)','58 (44–70)','52 (38–66)','94 (81–99)'],[3,4,'33 (22–47)','86 (68–96)','68 (54–79)','57 (41–72)','91 (78–97)'],[4,6,'51 (36–66)','72 (53–87)','85 (73–93)','70 (51–85)','86 (75–94)'],[5,6,'69 (50–83)','52 (33–71)','92 (81–97)','75 (51–91)','79 (68–88)'],[6,2,'83 (63–93)','31 (15–51)','100 (94–100)','100 (66–100)','75 (64–84)'],[7,2,'91 (73–97)','24 (10–44)','100 (94–100)','100 (59–100)','73 (62–82)'],[8,5,'96 (81–99)','17 (6–36)','100 (94–100)','100 (48–100)','71 (60–81)']];
+const pc=x=>{const[a,b]=x.split(' ');return `${a}% (${b.slice(1,-1)}%)`};
+const paiRow=v=>{if(v==null)return -1;let k=-1;PAIT.forEach((r,i)=>{if(v>r[0])k=i});return k};
+/* ---------- PUQE & HELP ---------- */
+const PU=[
+ {id:'pu1',t:'Dalam 24 jam terakhir, berapa lama merasa mual?',opts:['Tidak sama sekali','≤ 1 jam','2–3 jam','4–6 jam','> 6 jam'],pts:[1,2,3,4,5]},
+ {id:'pu2',t:'Dalam 24 jam terakhir, berapa kali muntah?',opts:['Tidak muntah','1–2 kali','3–4 kali','5–6 kali','≥ 7 kali'],pts:[1,2,3,4,5]},
+ {id:'pu3',t:'Dalam 24 jam terakhir, berapa kali retching (muntah kering) tanpa ada yang keluar?',opts:['Tidak sama sekali','1–2 kali','3–4 kali','5–6 kali','≥ 7 kali'],pts:[1,2,3,4,5]}
+];
+const PUB=[[3,6,'Ringan'],[7,12,'Sedang'],[13,15,'Berat']];
+const HLQ=[
+ {t:'Tingkat mual sebagian besar waktu',opts:['0 · tidak ada','1 · ringan','2','3 · sedang','4','5 · berat']},
+ {t:'Rata-rata episode muntah per hari',opts:['0','1–2','3–5','6–8','9–12','≥ 13']},
+ {t:'Rata-rata episode retching (muntah kering) per hari',opts:['0','1–2','3–5','6–8','9–12','≥ 13']},
+ {t:'Buang air kecil',opts:['Seperti biasa','Lebih sering karena cairan IV, atau warna jernih','Sedikit lebih jarang, warna normal','Sekali tiap 8 jam, kuning agak gelap','Lebih jarang dari tiap 8 jam, atau lebih gelap','Jarang; gelap, berdarah, atau berbau busuk']},
+ {t:'Mual/muntah 1 jam setelah minum obat (atau setelah makan-minum bila tanpa obat)',opts:['0 · tidak ada','1 · ringan','2','3 · sedang','4','5 · berat']},
+ {t:'Jam per hari tidak mampu bekerja / mengurus rumah',opts:['0','1–2 (sedikit berkurang)','3–4 (bisa kerja paruh waktu)','5–7 (hanya sedikit pekerjaan)','8–10 (tidak bisa mengurus keluarga)','≥ 11 (tidak bisa mengurus diri)']},
+ {t:'Kondisi emosional',opts:['Normal','Lelah, suasana hati baik','Suasana hati sedikit menurun','Suasana hati rendah','Kesulitan','Sangat buruk']},
+ {t:'Jumlah makanan dan minuman yang bisa masuk dan bertahan',opts:['Seperti biasa; BB tidak turun','± 3 kali makan dan ≥ 6 gelas cairan','± 2 kali makan dan sedikit cairan','1 kali makan dan beberapa gelas cairan; atau hanya cairan / hanya makanan','Sangat sedikit (< 1 kali makan, cairan minimal); atau sering infus','Tidak ada yang masuk/bertahan; atau infus/TPN/NGT setiap hari']},
+ {t:'Obat antimual/antimuntah bisa ditelan dan bertahan',opts:['Tidak minum obat','Selalu','Hampir selalu','Kadang-kadang','Jarang','Tidak pernah / hanya IV / subkutan']},
+ {t:'Gejala dibanding minggu lalu',opts:['Sangat baik','Lebih baik','Kurang lebih sama','Lebih buruk','Jauh lebih buruk','Sangat jauh lebih buruk']},
+ {t:'Penurunan berat badan dalam 7 hari terakhir',opts:['0%','1%','2%','3%','4%','≥ 5%']},
+ {t:'Jumlah obat antimual/antimuntah yang diresepkan (termasuk cairan IV)',opts:['0','1','2','3','4','≥ 5']}
+].map((q,i)=>({id:'hl'+(i+1),t:q.t,opts:q.opts,pts:[0,1,2,3,4,5]}));
+const HLB=[[0,19,'Tidak ada HEG / HEG ringan'],[20,32,'HEG sedang'],[33,60,'HEG berat']];
+/* ---------- Chong ---------- */
+const CH=[
+ {id:'c1',t:'Posisi plasenta',opts:['Normal','Previa marginal / letak rendah','Previa totalis']},
+ {id:'c2',t:'Ketebalan plasenta',opts:['< 3 cm','3–5 cm','> 5 cm']},
+ {id:'c3',t:'Kontinuitas clear space (zona hipoekoik retroplasenta)',opts:['Utuh','Terputus lokal','Hilang']},
+ {id:'c4',t:'Garis kandung kemih (bladder line)',opts:['Utuh','Terputus lokal','Hilang']},
+ {id:'c5',t:'Lakuna plasenta',opts:['Tidak ada','Ada','Menyatu, "boiling water sign"']},
+ {id:'c6',t:'Vaskularisasi subplasenta',opts:['Aliran normal','Meningkat, membentuk kluster','Pembuluh "lintas batas"']},
+ {id:'c7',t:'Sinus darah serviks',opts:['Tidak ada','Ada','Menyatu, "boiling water sign"']},
+ {id:'c8',t:'Morfologi serviks',opts:['Utuh','Tidak utuh','Hilang']},
+ {id:'c9',t:'Riwayat seksio sesarea',opts:['0 kali','1 kali','≥ 2 kali']}
+];
+const CHB=[[0,5,'Prediksi tanpa invasi / akreta (N1)'],[6,9,'Prediksi inkreta (N2)'],[10,18,'Prediksi perkreta (N3)']];
+/* ---------- IOTA ---------- */
+const IB=[['B1','Kista unilokular'],['B2','Ada komponen solid, diameter terbesar < 7 mm'],['B3','Ada bayangan akustik (acoustic shadow)'],['B4','Tumor multilokular berdinding licin, diameter terbesar < 100 mm'],['B5','Tidak ada aliran darah (color score 1)']];
+const IM=[['M1','Tumor solid ireguler'],['M2','Asites'],['M3','Minimal 4 struktur papiler'],['M4','Tumor multilokular-solid ireguler, diameter terbesar ≥ 100 mm'],['M5','Aliran darah sangat kuat (color score 4)']];
+/* ---------- RMI ---------- */
+const ICO={iB1:-3.41,iB2:-2.25,iB3:-1.66,iB4:-2.75,iB5:-1.86,iM1:2.19,iM2:2.65,iM3:1.53,iM4:0.98,iM5:1.55};
+const pctR=p=>p<0.001?'< 0,1%':p>0.999?'> 99,9%':(Math.round(p*1000)/10).toString().replace('.',',')+'%';
+const RU=[['u1','Kista multilokular'],['u2','Area solid'],['u3','Metastasis'],['u4','Asites'],['u5','Lesi bilateral']];
+
+/* ---------- POP-Q ---------- */
+const QP=[['Aa','−3 s/d +3'],['Ba','−3 s/d +tvl'],['C','±tvl'],['gh','> 0'],['pb','> 0'],['tvl','> 0'],['Ap','−3 s/d +3'],['Bp','−3 s/d +tvl'],['D','±tvl']];
+const QSTG=['Stadium 0','Stadium I','Stadium II','Stadium III','Stadium IV'];
+const QCOMP={Aa:'anterior',Ba:'anterior',C:'apikal',D:'apikal',Ap:'posterior',Bp:'posterior'};
+/* ---------- IMT & HPL ---------- */
+const num=k=>{const v=parseFloat(String(S[k]??'').replace(',','.'));return isFinite(v)?v:null};
+const lc=s=>/^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
+const RISK=['Rendah (risiko masalah klinis lain meningkat)','Rata-rata','Meningkat','Sedang','Berat','Sangat berat'];
+const BCLS=[
+ [[0,18.5,'Berat badan kurang','< 18,5',0],[18.5,23,'Normal','18,5–22,9',1],[23,25,'Berat badan lebih (berisiko)','23,0–24,9',2],[25,30,'Obesitas I','25,0–29,9',3],[30,1e9,'Obesitas II','≥ 30,0',4]],
+ [[0,18.5,'Berat badan kurang','< 18,5',0],[18.5,25,'Normal','18,5–24,9',1],[25,30,'Praobesitas','25,0–29,9',2],[30,35,'Obesitas I','30,0–34,9',3],[35,40,'Obesitas II','35,0–39,9',4],[40,1e9,'Obesitas III','≥ 40,0',5]]];
+const IOM=[
+ {lo:0,hi:18.5,n:'BB kurang',c:'< 18,5',t:[12.5,18],r:[0.51,0.44,0.58],tw:null},
+ {lo:18.5,hi:25,n:'Normal',c:'18,5–24,9',t:[11.5,16],r:[0.42,0.35,0.50],tw:[17,25]},
+ {lo:25,hi:30,n:'BB lebih',c:'25,0–29,9',t:[7,11.5],r:[0.28,0.23,0.33],tw:[14,23]},
+ {lo:30,hi:1e9,n:'Obesitas',c:'≥ 30,0',t:[5,9],r:[0.22,0.17,0.27],tw:[11,19]}];
+const rg=a=>fmt(a[0])+'–'+fmt(a[1]);
+const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DAYN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const DMS=864e5;
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null};
+const fd=t=>{const d=new Date(t);return `${DAYN[d.getUTCDay()]}, ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+const fds=t=>{const d=new Date(t);return `${d.getUTCDate()} ${MON[d.getUTCMonth()].slice(0,3).replace('Agu','Agt')} ${d.getUTCFullYear()}`};
+const wd=n=>`${Math.floor(n/7)} mgg ${n%7} hr`;
+const naeg=t=>{const d=new Date(t+7*DMS);const y=d.getUTCFullYear(),m=d.getUTCMonth()+9,dd=d.getUTCDate();return Date.UTC(y,m,Math.min(dd,new Date(Date.UTC(y,m+1,0)).getUTCDate()))};
+let HP=null,BM=null,ZBS=null;
+const HMODE=['HPHT','Usia kehamilan hari ini','Usia kehamilan pada tanggal lain (USG)','Tanggal konsepsi','HPL'];
+function calcH(){
+ const now=new Date(),ref=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());const warn=[];const m=S.hM??0;
+ const d=pd(S.hD),w=num('hW'),dd=num('hH')??0;let sik=num('hSik');
+ if(m===0&&sik!=null&&(sik<21||sik>45)){warn.push('panjang siklus di luar 21–45 hari, dipakai 28 hari');sik=null}
+ const adj=m===0&&sik!=null?Math.round(sik)-28:0;
+ let g=null;if(w!=null){if(w<0||w>44||dd<0||dd>6)warn.push('usia kehamilan di luar 0–44 minggu atau hari di luar 0–6');else g=Math.round(w)*7+Math.round(dd)}
+ let ga0=null,edd=null;
+ if(m===0&&d!=null){ga0=d+adj*DMS;edd=naeg(d)+adj*DMS}
+ else if(m===1&&g!=null)ga0=ref-g*DMS;
+ else if(m===2&&d!=null&&g!=null)ga0=d-g*DMS;
+ else if(m===3&&d!=null)ga0=d-14*DMS;
+ else if(m===4&&d!=null)ga0=d-280*DMS;
+ if(ga0!=null&&edd==null)edd=ga0+280*DMS;
+ const ga=ga0==null?null:Math.round((ref-ga0)/DMS),left=edd==null?null:Math.round((edd-ref)/DMS);
+ if(ga!=null&&ga<0)warn.push('tanggal ini belum terjadi kehamilan, periksa tanggal');
+ if(ga!=null&&ga>308)warn.push('usia kehamilan lebih dari 44 minggu, periksa tanggal');
+ const cat=ga==null||ga<0?-1:ga<98?0:ga<196?1:ga<259?2:ga<273?3:ga<287?4:ga<294?5:6;
+ const sc=num('hSik'),adjC=sc!=null&&sc>=21&&sc<=45?Math.round(sc)-28:0;let cmp=null;const cl=pd(S.hcL),cu=pd(S.hcU),cw=num('hcW'),ch=num('hcH')??0;
+ if(cl!=null&&cu!=null&&cw!=null&&cw>=4&&cw<=42&&ch>=0&&ch<=6){const ug=Math.round(cw)*7+Math.round(ch),lg=Math.round((cu-cl)/DMS)-adjC,diff=lg-ug,thr=ug<=62?5:ug<=111?7:ug<=153?10:ug<=195?14:21;
+  cmp={ug,lg,diff,thr,re:Math.abs(diff)>thr,eL:naeg(cl)+adjC*DMS,eU:cu+(280-ug)*DMS}}
+ return{m,ref,adj,ga0,edd,ga,left,cat,warn,cmp}}
+function calcB(){
+ const tb=num('bTb'),bb=num('bBb'),preg=S.bMode===1;const warn=[];
+ if(tb!=null&&(tb<100||tb>220))warn.push('tinggi badan di luar 100–220 cm');
+ if(bb!=null&&(bb<25||bb>250))warn.push('berat badan di luar 25–250 kg');
+ const v=tb>0&&bb>0?bb/((tb/100)**2):null;
+ const vr=v==null?null:Math.round(v*10)/10;const C=BCLS[S.bCls===1?1:0];const ci=v==null?-1:C.findIndex(c=>vr>=c[0]&&vr<c[1]);
+ let P=null;
+ if(preg&&v!=null){const io=IOM.findIndex(c=>vr>=c.lo&&vr<c.hi),I=IOM[io];const now=num('bNow');
+  let uk=num('bUk'),uks='isian';if(uk==null&&HP&&HP.ga!=null&&HP.ga>=0&&HP.ga<=308){uk=HP.ga/7;uks='hpl'}
+  if(uk!=null&&(uk<0||uk>44)){warn.push('usia kehamilan di luar 0–44 minggu');uk=null}
+  const gain=now==null?null:now-bb;let tg=null,st=null;
+  if(uk!=null&&!S.bTwin){tg=uk<=13?[0.5,2]:[0.5+(uk-13)*I.r[1],2+(uk-13)*I.r[2]];
+   if(gain!=null)st=gain>tg[1]?2:(uk>13&&gain<tg[0])?0:1}
+  P={io,I,now,uk,uks,gain,tg,st,tot:S.bTwin?I.tw:I.t}}
+ return{tb,bb,v,C,ci,preg,P,warn}}
+const HCAT=['trimester I','trimester II','trimester III (preterm)','aterm dini','aterm penuh','aterm lanjut','postterm'];
+const RISKT=['rendah, tetapi risiko masalah klinis lain meningkat','rata-rata','meningkat','sedang','berat','sangat berat'];
+function renderBH(){
+ const h=HP=calcH(),b=BM=calcB();const m=h.m;
+ $('hSikR').hidden=m!==0;$('hDR').hidden=m===1;$('hWR').hidden=!(m===1||m===2);
+ $('hDL').textContent=['Hari pertama haid terakhir (HPHT)','','Tanggal pemeriksaan (USG)','Tanggal konsepsi','Hari perkiraan lahir (HPL)'][m];
+ $('hWL').textContent=m===1?'Usia kehamilan hari ini':'Usia kehamilan pada tanggal tersebut';
+ $('hWarn').hidden=!h.warn.length;$('hWarn').textContent=h.warn.length?'Periksa: '+h.warn.join('; ')+'.':'';
+ const ok=h.ga!=null&&h.ga>=0;
+ $('hSum').innerHTML=h.edd==null?`<tr><td colspan="2" style="color:var(--mute)">Lengkapi isian di atas.</td></tr>`:
+  `<tr class="tot"><td>HPL</td><td class="n">${fds(h.edd)}</td></tr><tr><td>Usia kehamilan hari ini</td><td class="n">${ok?wd(h.ga):'–'}</td></tr><tr><td>${h.left>=0?'Menuju HPL':'Lewat HPL'}</td><td class="n">${Math.abs(h.left)} hari</td></tr><tr><td>Perkiraan konsepsi</td><td class="n">${fds(h.ga0+14*DMS)}</td></tr>`;
+ $('hInt').textContent=h.edd==null?'Pilih data yang dimasukkan, lalu isi tanggal atau usia kehamilan.':`HPL ${fd(h.edd)}.`+(ok?` Usia kehamilan hari ini ${wd(h.ga)}: ${HCAT[h.cat]}.`:'');
+ hl('hIt',h.cat);
+ const c=h.cmp;$('hcV').textContent=c?(c.re?'Pakai HPL dari USG':'Tetap pakai HPL dari HPHT'):'–';
+ $('hcS').textContent=c?` Selisih ${Math.abs(c.diff)} hari (batas ${c.thr} hari untuk UK ${wd(c.ug)} saat USG). HPL ${fds(c.re?c.eU:c.eL)}.`:' Isi HPHT, tanggal USG, dan usia kehamilan USG.';
+ const preg=b.preg,P=b.P;
+ $('bBbL').textContent=preg?'Berat badan sebelum hamil':'Berat badan';$('bPreg').hidden=!preg;$('bIomW').hidden=!preg;
+ $('bN').textContent=b.v==null?'–':'IMT '+f1(b.v);
+ $('bWarn').hidden=!b.warn.length;$('bWarn').textContent=b.warn.length?'Periksa: '+b.warn.join('; ')+'.':'';
+ $('bGn').textContent=P&&P.gain!=null?(P.gain<0?'−':'+')+fmt(Math.abs(Math.round(P.gain*10)/10))+' kg':'–';
+ $('bUkN').textContent=P&&P.uks==='hpl'?`Usia kehamilan ${wd(HP.ga)} diambil dari tab UK.`:'Bila dikosongkan, usia kehamilan diambil dari tab UK (jika sudah diisi).';
+ $('bIt').innerHTML=b.C.map(c=>`<tr><td>${c[2]}<br><small>${c[3]}</small></td><td>Risiko komorbid ${RISKT[c[4]]}.</td></tr>`).join('');hl('bIt',b.ci);
+ $('bIom').innerHTML=IOM.map(c=>`<tr><td>${c.n}<br><small>${c.c}</small></td><td>Total ${rg(c.t)} kg · laju ${fmt(c.r[0])} (${rg([c.r[1],c.r[2]])}) kg/mgg${c.tw?` · gemelli ${rg(c.tw)} kg`:''}</td></tr>`).join('');hl('bIom',P?P.io:-1);
+ const ukT=P&&P.uk!=null?(P.uks==='hpl'?wd(HP.ga):fmt(P.uk)+' mgg'):'';
+ const S2=[['Tinggi badan',b.tb==null?'–':fmt(b.tb)+' cm'],[preg?'BB sebelum hamil':'Berat badan',b.bb==null?'–':fmt(b.bb)+' kg'],['IMT = BB ÷ TB²',b.v==null?'–':f1(b.v)+' kg/m²'],[`Kategori ${S.bCls===1?'WHO':'Asia-Pasifik'}`,b.ci<0?'–':b.C[b.ci][2]]];
+ if(P){S2.push(['Kategori IOM (ambang WHO)',P.I.n]);S2.push([`Target kenaikan total${S.bTwin?' (gemelli)':''}`,P.tot?rg(P.tot)+' kg':'belum ada']);
+  if(!S.bTwin)S2.push(['Laju trimester II–III',fmt(P.I.r[0])+' kg/mgg']);
+  if(P.gain!=null)S2.push(['Kenaikan sejauh ini',(P.gain<0?'−':'+')+fmt(Math.abs(Math.round(P.gain*10)/10))+' kg']);
+  if(P.tg)S2.push([`Target pada UK ${ukT}`,rg(P.tg.map(x=>Math.round(x*10)/10))+' kg'])}
+ $('bSum').innerHTML=S2.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')+(P&&P.st!=null?`<tr class="tot"><td>Kenaikan BB</td><td class="n">${['Di bawah target','Sesuai target','Di atas target'][P.st]}</td></tr>`:'');
+ let bi=b.v==null?'Isi tinggi dan berat badan.':`IMT ${f1(b.v)} kg/m²: ${lc(b.C[b.ci][2])} (klasifikasi ${S.bCls===1?'WHO':'Asia-Pasifik'}).`;
+ if(P){bi+=P.tot?` Target kenaikan BB selama hamil ${rg(P.tot)} kg (IOM, kategori ${lc(P.I.n)}${S.bTwin?', gemelli':''}).`:' IOM belum memberi rekomendasi kenaikan BB untuk gemelli dengan IMT < 18,5.';
+  if(P.st!=null)bi+=` Kenaikan ${fmt(Math.round(P.gain*10)/10)} kg pada UK ${ukT}: ${['di bawah','sesuai','di atas'][P.st]} target ${rg(P.tg.map(x=>Math.round(x*10)/10))} kg.`}
+ $('bInt').textContent=bi;
+}
+/* ---------- ZA & Bishop ---------- */
+const ZA=[
+ {id:'za1',t:'Paritas',opts:['Primigravida','Multipara'],pts:[0,1]},
+ {id:'za2',t:'Usia kehamilan',opts:['≥ 39 mgg','38 mgg','≤ 37 mgg'],pts:[0,1,2]},
+ {id:'za3',t:'Taksiran berat janin',opts:['> 3.630 g','3.176–3.630 g','< 3.176 g'],pts:[0,1,2]},
+ {id:'za4',t:'Riwayat persalinan bokong > 2.500 g',opts:['Tidak ada','1 kali','≥ 2 kali'],pts:[0,1,2]},
+ {id:'za5',t:'Pembukaan serviks',opts:['≤ 2 cm','3 cm','≥ 4 cm'],pts:[0,1,2]},
+ {id:'za6',t:'Stasion',opts:['−3 atau lebih tinggi','−2','−1 atau lebih rendah'],pts:[0,1,2]}];
+const ZAB=[[0,3,'Seksio sesarea dianjurkan'],[4,4,'Meragukan, evaluasi ulang'],[5,12,'Pervaginam dapat dipertimbangkan']];
+const BI=[
+ {id:'bi1',t:'Pembukaan',opts:['Tertutup','1–2 cm','3–4 cm','≥ 5 cm'],pts:[0,1,2,3]},
+ {id:'bi2',t:'Pendataran',opts:['0–30%','40–50%','60–70%','≥ 80%'],pts:[0,1,2,3]},
+ {id:'bi3',t:'Stasion',opts:['−3','−2','−1 / 0','+1 / +2'],pts:[0,1,2,3]},
+ {id:'bi4',t:'Konsistensi serviks',opts:['Keras','Sedang','Lunak'],pts:[0,1,2]},
+ {id:'bi5',t:'Posisi serviks',opts:['Posterior','Tengah','Anterior'],pts:[0,1,2]}];
+const BIB=[[0,6,'Serviks belum matang'],[7,8,'Peralihan'],[9,13,'Serviks matang']];
+/* ---------- MEOWS ---------- */
+const MWV=[
+ ['mwRR','Frekuensi napas','x/mnt','mis. 18',v=>v<10||v>30?2:v>=21?1:0],
+ ['mwSp','Saturasi O₂ (SpO₂)','%','mis. 98',v=>v<95?2:0],
+ ['mwT','Suhu','°C','mis. 36,8',v=>v>38||v<35?2:v<36?1:0],
+ ['mwHR','Nadi','x/mnt','mis. 88',v=>v<40||v>120?2:v>100||v<50?1:0],
+ ['mwS','Tekanan darah sistolik','mmHg','mis. 120',v=>v<90||v>160?2:v<100||v>140?1:0],
+ ['mwD','Tekanan darah diastolik','mmHg','mis. 80',v=>v>100?2:v>=90?1:0]];
+const MWC=[
+ {id:'mwP',t:'Proteinuria',opts:['Negatif–trace','+1 s/d +2','> +2'],z:[0,1,2]},
+ {id:'mwL',t:'Air ketuban',opts:['Jernih / tidak relevan','Hijau'],z:[0,2]},
+ {id:'mwNe',t:'Respons neurologis',opts:['Sadar penuh','Respons terhadap suara','Respons nyeri / tidak respons'],z:[0,1,2]},
+ {id:'mwLo',t:'Lokia',opts:['Normal / tidak relevan','Banyak / berbau'],z:[0,1]},
+ {id:'mwG',t:'Kesan umum',opts:['Tampak baik','Tampak sakit'],z:[0,1]}];
+const ZN=['Putih','Kuning','Merah'];
+let MWR=null;
+function calcMW(){const z={};let n=0;
+ MWV.forEach(([k,,,,f])=>{const v=num(k);z[k]=v==null?null:f(v);if(v!=null)n++});
+ MWC.forEach(c=>{z[c.id]=c.z[S[c.id]??0]});
+ const all=Object.values(z).filter(x=>x!=null);const r=all.filter(x=>x===2).length,y=all.filter(x=>x===1).length;
+ return{z,n,r,y,trig:r>=1||y>=2}}
+/* ---------- Stadium FIGO ---------- */
+const FGN=['Serviks','Endometrium','Ovarium'];
+const FC=[['Invasi stroma ≤ 3 mm (mikroskopik)','IA1'],['Invasi stroma > 3 sampai ≤ 5 mm','IA2'],['Invasi > 5 mm, tumor ≤ 2 cm','IB1'],['Tumor > 2 sampai ≤ 4 cm, terbatas serviks','IB2'],['Tumor > 4 cm, terbatas serviks','IB3'],
+ ['2/3 atas vagina, tanpa parametrium, tumor ≤ 4 cm','IIA1'],['2/3 atas vagina, tanpa parametrium, tumor > 4 cm','IIA2'],['Parametrium, belum sampai dinding panggul','IIB'],
+ ['1/3 bawah vagina, tidak sampai dinding panggul','IIIA'],['Dinding panggul, dan/atau hidronefrosis atau ginjal tidak berfungsi','IIIB'],['KGB pelvis (termasuk mikrometastasis)','IIIC1'],['KGB paraaorta','IIIC2'],
+ ['Mukosa kandung kemih atau rektum (terbukti biopsi)','IVA'],['Metastasis jauh','IVB']];
+const FE=[['Terbatas pada polip atau endometrium','IA1 · IC'],['Invasi miometrium < 50%','IA2 · IIB · IIC'],['Invasi miometrium ≥ 50%','IB · IIB · IIC'],['Invasi stroma serviks','IIA · IIB · IIC'],['Uterus + ovarium, endometrioid derajat rendah (kriteria IA3)','IA3'],
+ ['Ovarium atau tuba','IIIA1'],['Subserosa atau menembus serosa uterus','IIIA2'],['Vagina dan/atau parametrium','IIIB1'],['Peritoneum pelvis','IIIB2'],
+ ['KGB pelvis, mikrometastasis','IIIC1i'],['KGB pelvis, makrometastasis','IIIC1ii'],['KGB paraaorta (sampai pembuluh renal), mikrometastasis','IIIC2i'],['KGB paraaorta (sampai pembuluh renal), makrometastasis','IIIC2ii'],
+ ['Mukosa kandung kemih atau usus','IVA'],['Peritoneum abdomen di luar pelvis','IVB'],['Metastasis jauh (KGB di atas pembuluh renal, paru, hati, otak, tulang)','IVC']];
+const FV=[['Satu ovarium/tuba, kapsul utuh, permukaan bebas, bilasan negatif','IA'],['Kedua ovarium/tuba, selebihnya seperti IA','IB'],['Tumpah saat operasi (surgical spill)','IC1'],['Kapsul pecah sebelum operasi atau tumor di permukaan','IC2'],['Sel ganas di asites atau bilasan peritoneum','IC3'],
+ ['Meluas atau implan ke uterus dan/atau tuba/ovarium','IIA'],['Meluas ke jaringan intraperitoneal pelvis lain','IIB'],
+ ['Hanya KGB retroperitoneal, metastasis ≤ 10 mm','IIIA1(i)'],['Hanya KGB retroperitoneal, metastasis > 10 mm','IIIA1(ii)'],['Peritoneum di luar pelvis, mikroskopik (± KGB)','IIIA2'],['Peritoneum di luar pelvis, makroskopik ≤ 2 cm (± KGB)','IIIB'],['Peritoneum di luar pelvis > 2 cm (± KGB), termasuk kapsul hati/limpa','IIIC'],
+ ['Efusi pleura dengan sitologi positif','IVA'],['Metastasis parenkim hati/limpa atau ekstraabdomen (termasuk KGB inguinal)','IVB']];
+const FEM=['Belum diperiksa','POLEmut','p53abn','MMRd','NSMP'];
+const FGI=[['Tumor terbatas pada serviks.','Meluas ke luar uterus, belum ke 1/3 bawah vagina atau dinding panggul.','Mengenai 1/3 bawah vagina, dinding panggul, menyebabkan hidronefrosis, dan/atau KGB pelvis/paraaorta.','Mengenai mukosa kandung kemih/rektum atau metastasis jauh.'],
+ ['Terbatas pada korpus uteri dan ovarium (IA3).','Invasi stroma serviks, LVSI substansial, atau histologi agresif dengan invasi miometrium.','Penyebaran lokal dan/atau regional (adneksa, serosa, vagina, parametrium, peritoneum pelvis, KGB).','Mukosa kandung kemih/usus dan/atau metastasis jauh.'],
+ ['Terbatas pada ovarium atau tuba.','Mengenai satu/kedua ovarium/tuba dengan perluasan pelvis, atau kanker peritoneum primer.','Penyebaran ke peritoneum di luar pelvis dan/atau KGB retroperitoneal.','Metastasis jauh di luar metastasis peritoneum.']];
+function calcFG(){const o=S.fgO;if(o==null)return{st:null,msg:'Pilih organ.'};
+ if(o===0){const i=S.fgC;if(i==null)return{st:null,msg:'Pilih temuan serviks.'};let st=FC[i][1];const d=FC[i][0];
+  if(/^IIIC/.test(st))st+=S.fgCb===1?'p':S.fgCb===0?'r':'';return{st,d,msg:/^IIIC/.test(FC[i][1])&&S.fgCb==null?'Pilih dasar penilaian KGB (r/p).':''}}
+ if(o===2){const i=S.fgV;if(i==null)return{st:null,msg:'Pilih temuan ovarium.'};return{st:FV[i][1],d:FV[i][0],msg:''}}
+ const e=S.fgE;if(e==null)return{st:null,msg:'Pilih temuan endometrium.'};const m=S.fgEm??0,mol=m?FEM[m]:'';const d=FE[e][0];
+ if(e<=3&&m===1)return{st:'IAm POLEmut',d,msg:'POLEmut pada penyakit terbatas uterus/serviks: IAm POLEmut, apa pun histologi dan LVSI.'};
+ if(e>=1&&e<=3&&m===2)return{st:'IICm p53abn',d,msg:'p53abn dengan invasi miometrium: IICm p53abn, apa pun histologi dan LVSI.'};
+ let st;if(e<=4){const h=S.fgEh;if(h==null)return{st:null,msg:'Pilih histologi (non-agresif/agresif).'};
+  const l=S.fgEl;if(h===0&&l==null)return{st:null,msg:'Pilih status LVSI.'};
+  if(e===4)st=h===0&&l===0?'IA3':'IIIA1';
+  else if(h===1)st=e===0?'IC':'IIC';
+  else st=l===1?'IIB':['IA1','IA2','IB','IIA'][e]}
+ else st=FE[e][1];
+ return{st,d,msg:[e===4&&st==='IIIA1'?'Kriteria IA3 tidak terpenuhi, jadi IIIA1.':'',mol?`${mol}: dicatat, tidak mengubah stadium.`:''].filter(Boolean).join(' ')}}
+let FGR=null;
+/* ---------- Dosis kemoterapi ---------- */
+const KCV=[['kcW','Berat badan','kg','mis. 55'],['kcH','Tinggi badan','cm','mis. 155'],['kcA','Usia','tahun','mis. 50'],['kcC','Kreatinin serum','mg/dL','mis. 0,8']];
+const KR=[
+ {n:'Paklitaksel–karboplatin 3-mingguan',s:'Tiap 21 hari',auc:5,d:[['Paklitaksel','m2',175,'IV 3 jam, H1'],['Karboplatin','auc',0,'IV, H1']]},
+ {n:'Dose-dense paklitaksel–karboplatin',s:'Tiap 21 hari (JGOG 3016)',auc:6,d:[['Paklitaksel','m2',80,'IV 1 jam, H1, 8, 15'],['Karboplatin','auc',0,'IV, H1']]},
+ {n:'EMA-CO (GTN risiko tinggi)',s:'Tiap 14 hari',d:[['Etoposid','m2',100,'IV 30 mnt, H1 dan H2'],['Aktinomisin-D','flat',0.5,'IV bolus, H1 dan H2'],['Metotreksat bolus','m2',100,'IV bolus, H1'],['Metotreksat infus','m2',200,'IV 12 jam, H1'],['Asam folinat','flat',15,'IM/PO tiap 12 jam × 4, mulai 24 jam setelah MTX'],['Siklofosfamid','m2',600,'IV, H8'],['Vinkristin','m2',1,'IV bolus, H8',2]]}];
+const KRED=[100,90,80,75,50];
+let KCR=null;
+const rmg=v=>v>=10?Math.round(v):Math.round(v*100)/100;
+function calcKC(){const W=num('kcW'),H=num('kcH'),A=num('kcA'),C=num('kcC');const n=[W,H,A,C].filter(x=>x!=null).length;
+ const bsa=W&&H?(S.kcF===1?0.007184*Math.pow(W,0.425)*Math.pow(H,0.725):Math.sqrt(W*H/3600)):null;
+ const crcl=W&&A!=null&&C?(140-A)*W/(72*C)*(S.kcSx===1?1:0.85):null;const gfr=crcl==null?null:Math.min(125,crcl);
+ const r=S.kcR==null?null:KR[S.kcR];const auc=r?(S.kcAu!=null?[4,5,6][S.kcAu]:r.auc):null;const red=KRED[S.kcD??0]/100;
+ const rows=r?r.d.map(([nm,t,v,sch,mx,u])=>{let base=null,f='';
+  if(t==='m2'){if(bsa)base=v*bsa;f=`${fmt(v)} mg/m²`}else if(t==='kg'){if(W)base=v*W;f=`${fmt(v)} mg/kg`}else if(t==='flat'){base=v;f=`dosis tetap`}else{if(gfr!=null)base=auc*(gfr+25);f=`AUC ${auc} × (GFR + 25)`}
+  let dose=base==null?null:base*red,cap=false;if(dose!=null&&mx&&dose>mx){dose=mx;cap=true}
+  return{nm,f,sch,dose,cap,mx,u:u||'mg'}}):[];
+ return{W,H,A,C,n,bsa,crcl,gfr,r,auc,red,rows}}
+/* ---------- HELLP ---------- */
+const HPV=[['hpP','Trombosit','×10³/µL','mis. 85'],['hpA','AST (SGOT)','IU/L','mis. 120'],['hpL','ALT (SGPT)','IU/L','mis. 95'],['hpD','LDH','IU/L','mis. 700']];
+let HPR=null;
+function calcHP(){const P=num('hpP'),A=num('hpA'),L=num('hpL'),D=num('hpD'),H=!!S.hpH;const n=[P,A,L,D].filter(x=>x!=null).length;
+ const tP=P!=null&&P<=100,tA=A!=null&&A>=70,tH=(D!=null&&D>=600)||H;const tn=[tP,tA,tH].filter(Boolean).length;
+ const mx=Math.max(A??-1,L??-1),hasE=A!=null||L!=null;let mc=null,mmiss='';
+ if(P!=null&&P<=150){const c=P<=50?1:P<=100?2:3;const eOk=mx>=(c===3?40:70),lOk=D!=null&&D>=600;
+  if(eOk&&lOk)mc=c;else mmiss=!hasE||D==null?'lengkapi AST/ALT dan LDH.':`trombosit masuk kelas ${c}, tetapi ${!eOk?'AST/ALT < '+(c===3?40:70):''}${!eOk&&!lOk?' dan ':''}${!lOk?'LDH < 600':''}.`}
+ return{P,A,L,D,n,tP,tA,tH,tn,mc,mmiss}}
+/* ---------- Skor GTN ---------- */
+const GT=[{id:'gt1',t:'Usia',opts:['< 40 th','≥ 40 th'],pts:[0,1]},
+ {id:'gt2',t:'Kehamilan sebelumnya',opts:['Mola','Abortus','Aterm'],pts:[0,1,2]},
+ {id:'gt3',t:'Interval dari kehamilan indeks (bulan)',opts:['< 4','4–6','7–12','> 12'],pts:[0,1,2,4]},
+ {id:'gt4',t:'hCG pra-terapi (IU/L)',opts:['< 10³','10³–<10⁴','10⁴–<10⁵','≥ 10⁵'],pts:[0,1,2,4]},
+ {id:'gt5',t:'Tumor terbesar, termasuk uterus',opts:['< 3 cm','3–4 cm','≥ 5 cm'],pts:[0,1,2]},
+ {id:'gt6',t:'Lokasi metastasis',opts:['Tidak ada / paru','Limpa, ginjal','Saluran cerna','Hati, otak'],pts:[0,1,2,4]},
+ {id:'gt7',t:'Jumlah metastasis',opts:['0','1–4','5–8','> 8'],pts:[0,1,2,4]},
+ {id:'gt8',t:'Kemoterapi gagal sebelumnya',opts:['Tidak ada','Agen tunggal','≥ 2 obat'],pts:[0,2,4]}];
+const GTB=[[0,6,'Risiko rendah'],[7,12,'Risiko tinggi'],[13,99,'Risiko sangat tinggi (ultra-high)']];
+const GTS=['I','II','III','IV'];
+let GTR=null;
+/* ---------- KSPR ---------- */
+const KS=[
+ {t:'I · Ada potensi gawat obstetri (APGO)',rows:[
+  ['k1','1. Terlalu muda, hamil pertama umur ≤ 16 tahun',4],
+  ['k2a','2a. Terlalu lambat hamil I, kawin ≥ 4 tahun',4],
+  ['k2b','2b. Terlalu tua, hamil I umur ≥ 35 tahun',4],
+  ['k3','3. Terlalu cepat hamil lagi (< 2 tahun)',4],
+  ['k4','4. Terlalu lama hamil lagi (≥ 10 tahun)',4],
+  ['k5','5. Terlalu banyak anak, 4 atau lebih',4],
+  ['k6','6. Terlalu tua, umur ≥ 35 tahun',4],
+  ['k7','7. Terlalu pendek, tinggi badan ≤ 145 cm',4],
+  ['k8','8. Pernah gagal kehamilan',4],
+  ['k9a','9a. Pernah melahirkan dengan tarikan tang/vakum',4],
+  ['k9b','9b. Pernah uri dirogoh (manual plasenta)',4],
+  ['k9c','9c. Pernah diberi infus/transfusi saat persalinan',4],
+  ['k10','10. Pernah operasi sesar',8]]},
+ {t:'II · Ada gawat obstetri (AGO)',rows:[
+  ['k11a','11a. Kurang darah (anemia)',4],
+  ['k11b','11b. Malaria',4],
+  ['k11c','11c. TBC paru',4],
+  ['k11d','11d. Payah jantung',4],
+  ['k11e','11e. Kencing manis (diabetes)',4],
+  ['k11f','11f. Penyakit menular seksual',4],
+  ['k12','12. Bengkak pada muka/tungkai dan tekanan darah tinggi',4],
+  ['k13','13. Hamil kembar 2 atau lebih',4],
+  ['k14','14. Hamil kembar air (hidramnion)',4],
+  ['k15','15. Bayi mati dalam kandungan',4],
+  ['k16','16. Kehamilan lebih bulan',4],
+  ['k17','17. Letak sungsang',8],
+  ['k18','18. Letak lintang',8]]},
+ {t:'III · Ada gawat darurat obstetri (AGDO)',rows:[
+  ['k19','19. Perdarahan dalam kehamilan ini',8],
+  ['k20','20. Preeklampsia berat / kejang-kejang',8]]}];
+const KSB=[[2,2,'KRR · kehamilan risiko rendah'],[6,10,'KRT · kehamilan risiko tinggi'],[12,99,'KRST · kehamilan risiko sangat tinggi']];
+let KPR=null;
+function calcKS(){let v=2,n=0;const g=KS.map(G=>{let x=0;G.rows.forEach(r=>{if(S[r[0]]){x+=r[2];n++}});v+=x;return x});
+ const b=v>=12?2:v>=6?1:0;return{v,n,g,b,ag:g[2]>0}}
+/* ---------- Roda MEC ---------- */
+const MEC=[["Pribadi & reproduksi", "Usia < 18 th", "Usia menarke sampai < 18 tahun", "1", "1", "1", "2", "1", "2", "2"], ["Pribadi & reproduksi", "Usia 18–19 th", "Usia 18–19 tahun", "1", "1", "1", "1", "1", "2", "2"], ["Pribadi & reproduksi", "Usia 20–39 th", "Usia 20–39 tahun", "1", "1", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "Usia 40–45 th", "Usia 40–45 tahun", "2", "2", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "Usia > 45 th", "Usia lebih dari 45 tahun", "2", "2", "1", "2", "1", "1", "1"], ["Pribadi & reproduksi", "Nulipara", "Nulipara", "1", "1", "1", "1", "1", "2", "2"], ["Pribadi & reproduksi", "Menyusui < 6 mgg", "Menyusui, < 6 minggu pascasalin (AKDR: lihat baris pemasangan AKDR)", "4", "4", "2", "2", "2", "–", "–"], ["Pribadi & reproduksi", "Menyusui 6 mgg–6 bln", "Menyusui, 6 minggu sampai < 6 bulan (terutama ASI)", "3", "3", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "Menyusui ≥ 6 bln", "Menyusui, ≥ 6 bulan pascasalin", "2", "2", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "Tdk menyusui <21 hr", "Pascasalin tidak menyusui, < 21 hari, tanpa faktor risiko TEV lain", "3", "3", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "Tdk menyusui <21 hr+TEV", "Pascasalin tidak menyusui, < 21 hari, dengan faktor risiko TEV lain", "4", "4", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "Tdk menyusui 21–42 hr", "Pascasalin tidak menyusui, 21–42 hari, tanpa faktor risiko TEV lain", "2", "2", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "Tdk menyusui 21–42+TEV", "Pascasalin tidak menyusui, 21–42 hari, dengan faktor risiko TEV lain", "3", "3", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "Tdk menyusui > 42 hr", "Pascasalin tidak menyusui, > 42 hari", "1", "1", "1", "1", "1", "–", "–"], ["Pribadi & reproduksi", "AKDR < 48 jam psc", "Pemasangan AKDR < 48 jam pascasalin (termasuk segera setelah plasenta lahir, juga pasca-SC)", "–", "–", "–", "–", "–", "1", "tidak menyusui 1; menyusui 2"], ["Pribadi & reproduksi", "AKDR 48 jam–4 mgg", "Pemasangan AKDR ≥ 48 jam sampai < 4 minggu pascasalin", "–", "–", "–", "–", "–", "3", "3"], ["Pribadi & reproduksi", "AKDR ≥ 4 mgg psc", "Pemasangan AKDR ≥ 4 minggu pascasalin", "–", "–", "–", "–", "–", "1", "1"], ["Pribadi & reproduksi", "Sepsis puerperalis", "Sepsis puerperalis", "–", "–", "–", "–", "–", "4", "4"], ["Pribadi & reproduksi", "Pascaabortus TM I", "Pascaabortus trimester pertama", "1", "1", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "Pascaabortus TM II", "Pascaabortus trimester kedua", "1", "1", "1", "1", "1", "2", "2"], ["Pribadi & reproduksi", "Abortus septik", "Segera setelah abortus septik", "1", "1", "1", "1", "1", "4", "4"], ["Pribadi & reproduksi", "Riwayat KET", "Riwayat kehamilan ektopik", "1", "1", "2", "1", "1", "1", "1"], ["Pribadi & reproduksi", "Merokok < 35 th", "Merokok, usia < 35 tahun", "2", "2", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "Merokok ≥35, <15/hr", "Merokok, usia ≥ 35 tahun, < 15 batang/hari", "3", "2", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "Merokok ≥35, ≥15/hr", "Merokok, usia ≥ 35 tahun, ≥ 15 batang/hari", "4", "3", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "IMT ≥ 30", "Obesitas, IMT ≥ 30 kg/m²", "2", "2", "1", "1", "1", "1", "1"], ["Pribadi & reproduksi", "IMT ≥ 30, usia < 18", "Obesitas IMT ≥ 30 kg/m², usia menarke sampai < 18 tahun", "2", "2", "1", "2", "1", "1", "1"], ["Kardiovaskular", "Risiko KV multipel", "Faktor risiko penyakit kardiovaskular arteri multipel (usia tua, merokok, diabetes, hipertensi, dislipidemia)", "3/4", "3/4", "2", "3", "2", "1", "2"], ["Kardiovaskular", "Riwayat HT, TD tak terukur", "Riwayat hipertensi, TD tidak dapat dievaluasi (termasuk hipertensi saat hamil)", "3", "3", "2", "2", "2", "1", "2"], ["Kardiovaskular", "HT terkontrol", "Hipertensi terkontrol baik, TD dapat dievaluasi", "3", "3", "1", "2", "1", "1", "1"], ["Kardiovaskular", "TD 140–159/90–99", "TD sistolik 140–159 atau diastolik 90–99 mmHg", "3", "3", "1", "2", "1", "1", "1"], ["Kardiovaskular", "TD ≥ 160/≥ 100", "TD sistolik ≥ 160 atau diastolik ≥ 100 mmHg", "4", "4", "2", "3", "2", "1", "2"], ["Kardiovaskular", "Penyakit vaskular", "Penyakit vaskular", "4", "4", "2", "3", "2", "1", "2"], ["Kardiovaskular", "Riw. HT kehamilan", "Riwayat tekanan darah tinggi saat hamil (TD sekarang normal)", "2", "2", "1", "1", "1", "1", "1"], ["Kardiovaskular", "Riwayat TVD/EP", "Riwayat trombosis vena dalam/emboli paru", "4", "4", "2", "2", "2", "1", "2"], ["Kardiovaskular", "TVD/EP akut", "Trombosis vena dalam/emboli paru akut", "4", "4", "3", "3", "3", "1", "3"], ["Kardiovaskular", "TVD/EP + antikoagulan", "TVD/EP dan sudah stabil dengan terapi antikoagulan", "4", "4", "2", "2", "2", "1", "2"], ["Kardiovaskular", "Riw. keluarga TVD/EP", "Riwayat TVD/EP pada keluarga derajat pertama", "2", "2", "1", "1", "1", "1", "1"], ["Kardiovaskular", "Operasi besar, imobilisasi", "Operasi besar dengan imobilisasi lama", "4", "4", "2", "2", "2", "1", "2"], ["Kardiovaskular", "Mutasi trombogenik", "Mutasi trombogenik (faktor V Leiden, mutasi protrombin, defisiensi protein S, C, antitrombin)", "4", "4", "2", "2", "2", "1", "2"], ["Kardiovaskular", "Trombosis vena superfisial", "Trombosis vena superfisial", "2", "2", "1", "1", "1", "1", "1"], ["Kardiovaskular", "Penyakit jantung iskemik", "Penyakit jantung iskemik saat ini atau riwayat", "4", "4", "2·3", "3", "2·3", "1", "2·3"], ["Kardiovaskular", "Riwayat stroke", "Stroke (riwayat gangguan serebrovaskular)", "4", "4", "2·3", "3", "2·3", "1", "2"], ["Kardiovaskular", "Dislipidemia", "Dislipidemia tanpa faktor risiko kardiovaskular lain", "2", "2", "2", "2", "2", "1", "2"], ["Kardiovaskular", "Katup jantung, tanpa kompl.", "Penyakit katup jantung tanpa komplikasi", "2", "2", "1", "1", "1", "1", "1"], ["Kardiovaskular", "Katup jantung, dgn kompl.", "Penyakit katup jantung dengan komplikasi (hipertensi pulmonal, risiko fibrilasi atrium, riwayat endokarditis)", "4", "4", "1", "1", "1", "2", "2"], ["Kardiovaskular", "SLE, APS (+)", "LES dengan antibodi antifosfolipid positif atau tidak diketahui", "4", "4", "3", "3", "3", "1", "3"], ["Kardiovaskular", "SLE, trombositopenia", "LES dengan trombositopenia berat", "2", "2", "2", "3·2", "2", "3·2", "2"], ["Neurologi & psikiatri", "Sakit kepala non-migren", "Sakit kepala bukan migren (ringan atau berat)", "1·2", "1·2", "1", "1", "1", "1", "1"], ["Neurologi & psikiatri", "Migren tanpa aura < 35", "Migren tanpa aura, usia < 35 tahun", "2·3", "2·3", "1·2", "2", "2", "1", "2"], ["Neurologi & psikiatri", "Migren tanpa aura ≥ 35", "Migren tanpa aura, usia ≥ 35 tahun", "3·4", "3·4", "1·2", "2", "2", "1", "2"], ["Neurologi & psikiatri", "Migren dengan aura", "Migren dengan aura (usia berapa pun)", "4", "4", "2·3", "2·3", "2·3", "1", "2"], ["Neurologi & psikiatri", "Epilepsi", "Epilepsi (bila minum obat, lihat interaksi obat)", "1", "1", "1", "1", "1", "1", "1"], ["Neurologi & psikiatri", "Depresi", "Gangguan depresi", "1", "1", "1", "1", "1", "1", "1"], ["Saluran reproduksi", "Haid tidak teratur", "Pola perdarahan tidak teratur tanpa perdarahan banyak", "1", "1", "2", "2", "2", "1", "1"], ["Saluran reproduksi", "Haid banyak/lama", "Perdarahan banyak atau lama (teratur maupun tidak)", "1", "1", "2", "2", "2", "2", "1·2"], ["Saluran reproduksi", "Perdarahan tak terjelaskan", "Perdarahan vagina tak terjelaskan, belum dievaluasi", "2", "2", "2", "3", "3", "4·2", "4·2"], ["Saluran reproduksi", "Endometriosis", "Endometriosis", "1", "1", "1", "1", "1", "2", "1"], ["Saluran reproduksi", "Tumor ovarium jinak", "Tumor ovarium jinak (termasuk kista)", "1", "1", "1", "1", "1", "1", "1"], ["Saluran reproduksi", "Dismenore berat", "Dismenore berat", "1", "1", "1", "1", "1", "2", "1"], ["Saluran reproduksi", "PTG, β-hCG turun", "Penyakit trofoblas gestasional, β-hCG menurun atau tidak terdeteksi", "1", "1", "1", "1", "1", "3", "3"], ["Saluran reproduksi", "PTG, β-hCG tinggi/ganas", "Penyakit trofoblas gestasional, β-hCG tetap tinggi atau ganas", "1", "1", "1", "1", "1", "4", "4"], ["Saluran reproduksi", "Ektropion serviks", "Ektropion serviks", "1", "1", "1", "1", "1", "1", "1"], ["Saluran reproduksi", "NIS (CIN)", "Neoplasia intraepitel serviks", "2", "2", "1", "2", "2", "1", "2"], ["Saluran reproduksi", "Kanker serviks", "Kanker serviks", "2", "2", "1", "2", "2", "4·2", "4·2"], ["Saluran reproduksi", "Massa payudara", "Massa payudara belum terdiagnosis", "2", "2", "2", "2", "2", "1", "2"], ["Saluran reproduksi", "Kanker payudara kini", "Kanker payudara saat ini", "4", "4", "4", "4", "4", "1", "4"], ["Saluran reproduksi", "Riw. kanker payudara", "Riwayat kanker payudara, bebas penyakit 5 tahun", "3", "3", "3", "3", "3", "1", "3"], ["Saluran reproduksi", "Kanker endometrium", "Kanker endometrium", "1", "1", "1", "1", "1", "4·2", "4·2"], ["Saluran reproduksi", "Kanker ovarium", "Kanker ovarium", "1", "1", "1", "1", "1", "3·2", "3·2"], ["Saluran reproduksi", "Mioma tanpa distorsi", "Mioma uteri tanpa distorsi kavum uteri", "1", "1", "1", "1", "1", "1", "1"], ["Saluran reproduksi", "Mioma dengan distorsi", "Mioma uteri dengan distorsi kavum uteri", "1", "1", "1", "1", "1", "4", "4"], ["Saluran reproduksi", "Kelainan anatomi rahim", "Kelainan anatomi yang mendistorsi kavum uteri", "–", "–", "–", "–", "–", "4", "4"], ["Infeksi", "Riw. PID tanpa hamil", "Riwayat PID tanpa kehamilan sesudahnya (tanpa faktor risiko IMS saat ini)", "1", "1", "1", "1", "1", "2", "2"], ["Infeksi", "PID saat ini", "Penyakit radang panggul saat ini", "1", "1", "1", "1", "1", "4·2", "4·2"], ["Infeksi", "Servisitis/klamidia/GO", "Servisitis purulen, infeksi klamidia, atau gonore saat ini", "1", "1", "1", "1", "1", "4·2", "4·2"], ["Infeksi", "IMS lain / vaginitis", "IMS lain (selain HIV dan hepatitis) atau vaginitis", "1", "1", "1", "1", "1", "2", "2"], ["Infeksi", "Risiko IMS tinggi", "Peningkatan risiko IMS", "1", "1", "1", "1", "1", "2/3·2", "2/3·2"], ["Infeksi", "Risiko HIV tinggi", "Risiko tinggi tertular HIV", "1", "1", "1", "1", "1", "1", "1"], ["Infeksi", "HIV stadium 1–2", "HIV asimtomatik atau ringan (stadium klinis WHO 1–2)", "1", "1", "1", "1", "1", "2", "2"], ["Infeksi", "HIV stadium 3–4", "HIV berat atau lanjut (stadium klinis WHO 3–4)", "1", "1", "1", "1", "1", "3·2", "3·2"], ["Infeksi", "TB panggul", "Tuberkulosis panggul", "1", "1", "1", "1", "1", "4·3", "4·3"], ["Endokrin", "Riw. DM gestasional", "Riwayat diabetes gestasional", "1", "1", "1", "1", "1", "1", "1"], ["Endokrin", "DM tanpa vaskular", "Diabetes tanpa penyakit vaskular", "2", "2", "2", "2", "2", "1", "2"], ["Endokrin", "DM + komplikasi/>20 th", "Diabetes dengan nefropati/retinopati/neuropati, penyakit vaskular lain, atau > 20 tahun", "3/4", "3/4", "2", "3", "2", "1", "2"], ["Endokrin", "Penyakit tiroid", "Gondok sederhana, hipertiroid, atau hipotiroid", "1", "1", "1", "1", "1", "1", "1"], ["Saluran cerna & hati", "Batu empedu simptomatik", "Penyakit kandung empedu simptomatik, saat ini atau diobati medikamentosa", "3", "2", "2", "2", "2", "1", "2"], ["Saluran cerna & hati", "Kolestasis kehamilan", "Riwayat kolestasis terkait kehamilan", "2", "2", "1", "1", "1", "1", "1"], ["Saluran cerna & hati", "Kolestasis akibat KOK", "Riwayat kolestasis terkait KOK", "3", "2", "2", "2", "2", "1", "2"], ["Saluran cerna & hati", "Hepatitis virus akut", "Hepatitis virus akut atau eksaserbasi", "3/4·2", "3·2", "1", "1", "1", "1", "1"], ["Saluran cerna & hati", "Sirosis berat", "Sirosis berat (dekompensata)", "4", "3", "3", "3", "3", "1", "3"], ["Saluran cerna & hati", "Adenoma hati", "Adenoma hepatoseluler", "4", "3", "3", "3", "3", "1", "3"], ["Saluran cerna & hati", "Hepatoma", "Tumor hati ganas (hepatoma)", "4", "3/4", "3", "3", "3", "1", "3"], ["Anemia", "Anemia defisiensi besi", "Anemia defisiensi besi", "1", "1", "1", "1", "1", "2", "1"], ["Anemia", "Talasemia", "Talasemia", "1", "1", "1", "1", "1", "2", "1"], ["Anemia", "Anemia sel sabit", "Penyakit sel sabit", "2", "2", "1", "1", "1", "2", "1"], ["Interaksi obat", "Rifampisin/rifabutin", "Terapi rifampisin atau rifabutin", "3", "2", "3", "DMPA 1; NET-EN 2", "2", "1", "1"], ["Interaksi obat", "Antikonvulsan tertentu", "Fenitoin, karbamazepin, barbiturat, primidon, topiramat, okskarbazepin", "3", "2", "3", "DMPA 1; NET-EN 2", "2", "1", "1"], ["Interaksi obat", "Lamotrigin", "Lamotrigin", "3", "3", "1", "1", "1", "1", "1"], ["Interaksi obat", "ARV efavirenz", "Antiretroviral efavirenz", "2", "2", "2", "DMPA 1; NET-EN 2", "2", "2/3·2", "2/3·2"], ["Interaksi obat", "ARV lain", "ARV lain: NRTI, etravirin, nevirapin, rilpivirin, PI boosted, raltegravir, dolutegravir", "1", "1", "1", "1", "1", "2/3·2", "2/3·2"], ["Interaksi obat", "PrEP HIV", "Profilaksis prapajanan HIV (TDF/FTC, cincin dapivirin, kabotegravir)", "1", "1", "1", "1", "1", "1", "1"]];
+const MM=[['KOK','Kombinasi: pil, koyo, cincin'],['CIC','Suntik kombinasi bulanan'],['POP','Pil progestin'],['DMPA','Suntik progestin DMPA/NET-EN'],['Imp','Implan LNG/ETG'],['Cu','AKDR tembaga'],['LNG','AKDR levonorgestrel']];
+const kmax=v=>{const d=(String(v).match(/[1-4]/g)||[]).map(Number);return d.length?Math.max(...d):0};
+const kshort=v=>/;/.test(v)?(String(v).match(/[1-4]/g)||[]).join('/'):String(v).split('·')[0];
+const kfull=v=>String(v).includes('·')?String(v).split('·').map((x,i)=>(i?'C ':'I ')+x).join(' · '):v;
+const KEY='skorEndo.v1';
+const blank=()=>{const o={};Object.keys(ROW).forEach(k=>o[k]=0);o.fR=false;o.fL=false;
+ ['age','inf','prg','LRT','LRF','LRO','LLT','LLF','LLO','rMen'].forEach(k=>o[k]=null);
+ PAI.forEach(f=>o[f.id]=null);CH.forEach(f=>o[f.id]=null);
+ IB.concat(IM).forEach(f=>o['i'+f[0]]=false);RU.forEach(f=>o[f[0]]=false);o.rCA='';o.rS='';o.iOnc=null;PU.forEach(f=>o[f.id]=null);HLQ.forEach(f=>o[f.id]=null);QP.forEach(q=>o['q'+q[0]]='');o.qHyst=false;o.bMode=0;o.bCls=0;o.bTwin=0;['bTb','bBb','bNow','bUk','hD','hSik','hW','hH','hcL','hcU','hcW','hcH'].forEach(k=>o[k]='');o.hM=0;ZA.concat(BI).forEach(f=>o[f.id]=null);MWV.forEach(v=>o[v[0]]='');MWC.forEach(c=>o[c.id]=0);KS.forEach(G=>G.rows.forEach(r=>o[r[0]]=false));['fgO','fgC','fgCb','fgE','fgEh','fgEl','fgV'].forEach(k=>o[k]=null);o.fgEm=0;GT.forEach(f=>o[f.id]=null);o.gtS=null;HPV.forEach(v=>o[v[0]]='');o.hpH=false;KCV.forEach(v=>o[v[0]]='');o.kcSx=0;o.kcF=0;o.kcR=null;o.kcAu=null;o.kcD=0;o.kbI=0;return o};
+let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const seg=(id,opts,pts,lab,num)=>`<div class="seg${num?' num':''}${!num&&opts.some(o=>o.length>18)?' col':''}" role="radiogroup" aria-label="${lab}">${opts.map((o,i)=>`<button type="button" data-f="${id}" data-v="${i}" aria-pressed="false" aria-label="${o}${pts?', '+pts[i]+' poin':''}">${num?`${o==='Absen'?'–':pts[i]}<small>${o}</small>`:`${o}${pts?`<small>${fmt(pts[i])} poin</small>`:''}`}</button>`).join('')}</div>`;
+const toggles=list=>list.map(([k,t])=>`<button type="button" class="tg" data-t="${k}" aria-pressed="false"><b>${k.replace(/^u/,'')}</b><span>${t}</span></button>`).join('');
+
+$('rForm').innerHTML=G.map((g,gi)=>`<div class="grp"><h3>${g.t}<em id="g${gi}">0</em></h3>${g.rows.map(r=>`<div class="row"><div class="rl">${r[1]}</div>${seg(r[0],r[2],r[3],g.t+' '+r[1])}</div>`).join('')}${g.fim?`<label class="chk"><input type="checkbox" data-c="${g.fim}"><span>Ujung fimbria tertutup seluruhnya (adhesi padat dihitung 16 poin)</span></label><p class="hint" id="h-${g.fim}" hidden>Pilih luas adhesi padat agar aturan 16 poin diterapkan.</p>`:''}</div>`).join('');
+$('eForm').innerHTML=`<div class="grp"><h3>Faktor riwayat<em id="eh">–</em></h3>${EH.map(f=>`<div class="row"><div class="rl">${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>
+<div class="grp"><h3>Skor least function (LF)<em id="elf">–</em></h3><p class="note" style="margin:0 0 4px">Nilai fungsi setelah tindakan: 4 normal sampai 0 nonfungsional. Kriteria lengkap ada di tab Panduan.</p>
+${[['R','Sisi kanan'],['L','Sisi kiri']].map(([s,n])=>`<div class="side">${n}</div>${PARTS.map(([p,pn])=>`<div class="row"><div class="rl">${pn}</div>${seg('L'+s+p,p==='O'?[...LFO,'Absen']:LFO,p==='O'?[4,3,2,1,0,0]:[4,3,2,1,0],pn+' '+n,1)}</div>`).join('')}`).join('')}</div>`;
+$('paiForm').innerHTML=`<div class="grp"><h3>Parameter<em id="paN">–</em></h3>${PAI.map(f=>`<div class="row"><div class="rl">${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>`;
+$('chForm').innerHTML=`<div class="grp"><h3>Butir penilaian<em id="chN">–</em></h3>${CH.map((f,i)=>`<div class="row"><div class="rl">${i+1}. ${f.t}</div>${seg(f.id,f.opts,[0,1,2],f.t)}</div>`).join('')}</div>`;
+$('iB').innerHTML=toggles(IB.map(([k,t])=>['i'+k,t])).replace(/<b>i(B\d)<\/b>/g,'<b>$1</b>');
+$('iM').innerHTML=toggles(IM.map(([k,t])=>['i'+k,t])).replace(/<b>i(M\d)<\/b>/g,'<b>$1</b>');
+$('rmU').innerHTML=toggles(RU).replace(/<b>(\d)<\/b>/g,'<b>+1</b>');
+$('puForm').innerHTML=`<div class="grp"><h3>Pertanyaan<em id="puN">–</em></h3>${PU.map((f,i)=>`<div class="row"><div class="rl">${i+1}. ${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>`;
+$('zaForm').innerHTML=`<div class="grp"><h3>Parameter<em id="zaN">–</em></h3>${ZA.map((f,i)=>`<div class="row"><div class="rl">${i+1}. ${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>`;
+$('biForm').innerHTML=`<div class="grp"><h3>Komponen<em id="biN">–</em></h3>${BI.map((f,i)=>`<div class="row"><div class="rl">${i+1}. ${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>`;
+$('mwV').innerHTML=MWV.map(([k,l,u,ph])=>`<div class="row"><div class="rl" style="display:flex;justify-content:space-between;align-items:center">${l}<span class="zn" id="z-${k}">–</span></div><div class="num-in"><input data-n="${k}" type="number" inputmode="decimal" step="any" placeholder="${ph}" aria-label="${l}, ${u}"><span>${u}</span></div></div>`).join('');
+const segS=(id,arr)=>`<div class="seg col" role="radiogroup">${arr.map((o,i)=>`<button type="button" data-f="${id}" data-v="${i}" aria-pressed="false">${o[0]}<small>${o[1]}</small></button>`).join('')}</div>`;
+$('fgOs').innerHTML=seg('fgO',FGN,null,'Organ');$('fgCs').innerHTML=segS('fgC',FC);$('fgEs').innerHTML=segS('fgE',FE);$('fgVs').innerHTML=segS('fgV',FV);
+$('fgCbs').innerHTML=seg('fgCb',['Pencitraan (r)','Patologi (p)'],null,'Dasar KGB');$('fgEhs').innerHTML=seg('fgEh',['Non-agresif','Agresif'],null,'Histologi');$('fgEls').innerHTML=seg('fgEl',['Tidak / fokal','Substansial'],null,'LVSI');$('fgEms').innerHTML=seg('fgEm',FEM,null,'Molekuler');
+$('kcV').innerHTML=KCV.map(([k,l,u,ph])=>`<div class="row"><div class="rl">${l}</div><div class="num-in"><input data-n="${k}" type="number" inputmode="decimal" step="any" placeholder="${ph}" aria-label="${l}, ${u}"><span>${u}</span></div></div>`).join('');
+$('kcSx').innerHTML=seg('kcSx',['Perempuan','Laki-laki'],null,'Jenis kelamin');$('kcF').innerHTML=seg('kcF',['Mosteller','DuBois'],null,'Rumus LPT');
+$('kcRs').innerHTML=`<div class="seg col" role="radiogroup" aria-label="Regimen">${KR.map((r,i)=>`<button type="button" data-f="kcR" data-v="${i}" aria-pressed="false">${r.n}<small>${r.s.split(' (')[0]}</small></button>`).join('')}</div>`;
+$('kcAs').innerHTML=seg('kcAu',['AUC 4','AUC 5','AUC 6'],null,'AUC');$('kcDs').innerHTML=seg('kcD',KRED.map(x=>x+'%'),null,'Persen dosis');
+$('hpV').innerHTML=HPV.map(([k,l,u,ph])=>`<div class="row"><div class="rl">${l}</div><div class="num-in"><input data-n="${k}" type="number" inputmode="decimal" step="any" placeholder="${ph}" aria-label="${l}, ${u}"><span>${u}</span></div></div>`).join('');
+$('gtSs').innerHTML=seg('gtS',['I · uterus','II · genital','III · paru','IV · lainnya'],null,'Stadium anatomi');
+$('gtForm').innerHTML=`<div class="grp"><h3>Faktor prognostik<em id="gtN">–</em></h3>${GT.map((f,i)=>`<div class="row"><div class="rl">${i+1}. ${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>`;
+$('kpF').innerHTML=KS.map((G,gi)=>`<div class="grp"><h3>${G.t}<em id="kpg${gi}">0</em></h3>${G.rows.map(r=>`<label class="chk"><input type="checkbox" data-c="${r[0]}"><span>${r[1]} <b>(${r[2]})</b></span></label>`).join('')}</div>`).join('');
+$('mwC').innerHTML=MWC.map(c=>`<div class="row"><div class="rl" style="display:flex;justify-content:space-between;align-items:center">${c.t}<span class="zn" id="z-${c.id}">–</span></div>${seg(c.id,c.opts,null,c.t)}</div>`).join('');
+$('hlForm').innerHTML=`<div class="grp"><h3>Pertanyaan<em id="hlN">–</em></h3>${HLQ.map((f,i)=>`<div class="row"><div class="rl">${i+1}. ${f.t}</div>${seg(f.id,f.opts,f.pts,f.t)}</div>`).join('')}</div>`;
+$('iOnc').innerHTML=seg('iOnc',['Bukan pusat onkologi','Pusat onkologi'],null,'Tempat pemeriksaan USG');
+$('rmMen').innerHTML=seg('rMen',['Premenopause','Pascamenopause'],null,'Status menopause');
+$('bModeW').innerHTML=seg('bMode',['Tidak hamil','Hamil'],null,'Status kehamilan');
+$('bTwinW').innerHTML=seg('bTwin',['Tunggal','Gemelli'],null,'Jumlah janin');
+$('hMW').innerHTML=`<div class="seg col" role="radiogroup" aria-label="Data yang dimasukkan">${HMODE.map((o,i)=>`<button type="button" data-f="hM" data-v="${i}" aria-pressed="false">${o}</button>`).join('')}</div>`;
+$('bClsW').innerHTML=seg('bCls',['Asia-Pasifik','WHO internasional'],null,'Klasifikasi IMT');
+
+/* ---------- hitung ---------- */
+const pts=k=>{const r=ROW[k];let v=r[3][S[k]]||0;if((k==='atRD'&&S.fR||k==='atLD'&&S.fL)&&S[k]>0)v=16;return v};
+const sum=a=>a.reduce((x,k)=>x+pts(k),0);
+function calcR(){const les=sum(LES),adh=sum(ADH),cds=pts('cds');return{les,adh,cds,tot:les+adh+cds}}
+const stageOf=t=>STAGES.findIndex(s=>t>=s[0]&&t<=s[1]);
+const lfv=k=>S[k]==null?null:(S[k]===5?'x':4-S[k]);
+function calcE(r){
+ const miss=EH.filter(f=>S[f.id]==null).length+['LRT','LRF','LRO','LLT','LLF','LLO'].filter(k=>S[k]==null).length;
+ let lf=null;
+ if(['LRT','LRF','LRO','LLT','LLF','LLO'].every(k=>S[k]!=null)){const side=s=>{const o=lfv('L'+s+'O');return{abs:o==='x',min:Math.min(lfv('L'+s+'T'),lfv('L'+s+'F'),o==='x'?99:o)}};
+  const R=side('R'),L=side('L');lf=R.abs&&L.abs?0:R.abs?2*L.min:L.abs?2*R.min:R.min+L.min}
+ const h=EH.some(f=>S[f.id]==null)?null:EH.reduce((x,f)=>x+f.pts[S[f.id]],0);
+ const lfp=lf==null?null:lf>=7?3:lf>=4?2:0;const lp=r.les<16?1:0,tp=r.tot<71?1:0;
+ const sp=lfp==null?null:lfp+lp+tp;return{miss,h,lf,lfp,lp,tp,sp,efi:h!=null&&sp!=null?h+sp:null}}
+function calcPAI(){const miss=PAI.filter(f=>S[f.id]==null).length;const v=PAI.reduce((x,f)=>x+(S[f.id]==null?0:f.pts[S[f.id]]),0);return{miss,v:miss?null:v,part:v}}
+function calcCh(){const miss=CH.filter(f=>S[f.id]==null).length;const v=CH.reduce((x,f)=>x+(S[f.id]||0),0);const b=CHB.findIndex(c=>v>=c[0]&&v<=c[1]);return{miss,v:miss?null:v,part:v,b:miss?-1:b}}
+function calcIota(){const b=IB.filter(f=>S['i'+f[0]]).map(f=>f[0]),m=IM.filter(f=>S['i'+f[0]]).map(f=>f[0]);
+ const res=b.length&&!m.length?0:m.length&&!b.length?2:1;
+ let risk=null;if(S.iOnc!=null){let rs=-0.97+(S.iOnc===1?0.92:0);Object.keys(ICO).forEach(k=>{if(S[k])rs+=ICO[k]});risk=1/(1+Math.exp(-rs))}
+ return{b,m,res,lab:['Jinak','Inkonklusif','Ganas'][res],risk}}
+function calcSum(L,B){const miss=L.filter(f=>S[f.id]==null).length;const v=L.reduce((x,f)=>x+(S[f.id]==null?0:f.pts[S[f.id]]),0);return{miss,part:v,v:miss?null:v,b:miss?-1:B.findIndex(c=>v>=c[0]&&v<=c[1])}}
+function calcQ(){const n=k=>{const v=parseFloat(String(S['q'+k]).replace(',','.'));return isFinite(v)?v:null};
+ const V={};['Aa','Ba','C','D','Ap','Bp','tvl','gh','pb'].forEach(k=>V[k]=n(k));if(S.qHyst)V.D=null;
+ const need=['Aa','Ba','C','Ap','Bp','tvl'].concat(S.qHyst?[]:['D']);const miss=need.filter(k=>V[k]==null);
+ const warn=[];const t=V.tvl;
+ if(t!=null&&t<=0)warn.push('tvl harus > 0');
+ [['Aa',-3,3],['Ap',-3,3]].forEach(([k,lo,hi])=>{if(V[k]!=null&&(V[k]<lo||V[k]>hi))warn.push(`${k} di luar rentang ${lo} s/d +${hi}`)});
+ if(t!=null){[['Ba',-3,t],['Bp',-3,t],['C',-t,t],['D',-t,t]].forEach(([k,lo,hi])=>{if(V[k]!=null&&(V[k]<lo||V[k]>hi))warn.push(`${k} di luar rentang ${fmt(lo)} s/d +${fmt(hi)}`)})}
+ if(V.Aa!=null&&V.Ba!=null&&V.Ba<V.Aa)warn.push('Ba biasanya tidak lebih tinggi dari Aa');
+ if(V.Ap!=null&&V.Bp!=null&&V.Bp<V.Ap)warn.push('Bp biasanya tidak lebih tinggi dari Ap');
+ if(V.C!=null&&V.D!=null&&V.D>V.C)warn.push('D biasanya tidak lebih distal dari C');
+ if(miss.length||t==null||t<=0)return{miss:miss.length,warn,V,st:null};
+ const pts=['Aa','Ba','C','Ap','Bp'].concat(V.D==null?[]:['D']);const mx=Math.max(...pts.map(k=>V[k]));const lead=pts.filter(k=>V[k]===mx);
+ const zero=['Aa','Ba','Ap','Bp'].every(k=>V[k]===-3)&&(V.C<=-(t-2)||(V.D!=null&&V.D<=-(t-2)));
+ const st=zero?0:mx< -1?1:mx<=1?2:mx<t-2?3:4;
+ const comp=[...new Set(lead.map(k=>QCOMP[k]))];
+ const gr=(m,z)=>z?0:m< -1?1:m<=1?2:m<t-2?3:4;
+ const gA=gr(Math.max(V.Aa,V.Ba),V.Aa===-3&&V.Ba===-3);
+ const gC=gr(V.D==null?V.C:Math.max(V.C,V.D),V.C<=-(t-2)||(V.D!=null&&V.D<=-(t-2)));
+ const gP=gr(Math.max(V.Ap,V.Bp),V.Ap===-3&&V.Bp===-3);
+ const R=['0','I','II','III','IV'];const dx=[];
+ if(gC)dx.push((S.qHyst?'Prolaps Puncak Vagina':'Prolaps Uteri')+' Grade '+R[gC]);
+ if(gA)dx.push('Sistokel Grade '+R[gA]);
+ if(gP)dx.push('Rektokel Grade '+R[gP]);
+ return{miss:0,warn,V,st,mx,lead,comp,gA,gC,gP,dx:dx.length?dx.join(' + '):'Tidak ada prolaps organ panggul'}}
+function calcRMI(){const n=RU.filter(f=>S[f[0]]).length;const ca=parseFloat(String(S.rCA).replace(',','.'));
+ const ok=S.rMen!=null&&isFinite(ca)&&ca>=0;const U=n===0?0:n===1?1:3,M=S.rMen===1?3:1;
+ return{n,ok,U,M,ca,v:ok?U*M*ca:null}}
+
+const scale=(segs,hit,ptr,ticks)=>`<div class="bar">${segs.map((_,i)=>`<span class="${hit!=null&&i<=hit&&hit>=0?'hit':''}"></span>`).join('')}</div>${ptr==null?'':`<div class="ptr" style="left:${Math.max(0,Math.min(100,ptr*100))}%"></div>`}<div class="tk">${(ticks||segs).map(t=>`<span>${t}</span>`).join('')}</div>`;
+let tab='rasrm';
+function tile(r,e,pa,ch,io,rm,q,pu,he){
+ let L,B,U,St,Sc;
+ if(tab==='rasrm'){const si=stageOf(r.tot);L='rASRM';B=r.tot;U='poin';St=si<0?'Belum ada temuan':STAGES[si][2];
+  let p=null;if(si>=0){const[lo,hi]=STAGES[si];p=(si+Math.min(1,(r.tot-lo+.5)/(hi-lo+1)))/4}Sc=scale(['I','II','III','IV'],si,p)}
+ else if(tab==='efi'){const pg=prOf(e.efi);L='Endometriosis Fertility Index';B=e.efi??'–';U='/ 10';St=e.efi==null?`Kurang ${e.miss} isian`:`Peluang hamil ≈ ${pg[2]}%`;
+  Sc=scale(Array(10).fill(''),e.efi==null?-1:e.efi-1,e.efi==null?null:e.efi/10,['0','','','','','5','','','','10'])}
+ else if(tab==='pai'){L='Placenta Accreta Index';B=pa.v==null?'–':fmt(pa.v);U='/ 9';const pk2=paiRow(pa.v);St=pa.v==null?`Kurang ${pa.miss} isian`:pk2<0?'Probabilitas invasi < 5%':`Probabilitas invasi ${PAIT[pk2][2].split(' ')[0]}% (IK 95% ${PAIT[pk2][2].split(' ')[1].slice(1,-1)}%)`;
+  Sc=scale(Array(9).fill(''),pa.v==null?-1:Math.ceil(pa.v)-1,pa.v==null?null:pa.v/9,['0','','','','4','','','','9'])}
+ else if(tab==='chong'){L='Skor USG akreta (Chong)';B=ch.v??'–';U='/ 18';St=ch.v==null?`Kurang ${ch.miss} isian`:CHB[ch.b][2];
+  const cp=ch.v==null?null:ch.b===0?(ch.v+.5)/6/3:ch.b===1?(1+(ch.v-5.5)/4)/3:(2+Math.min(1,(ch.v-9.5)/9))/3;
+  Sc=scale(['≤ 5 akreta','6–9 inkreta','≥ 10 perkreta'],ch.b,cp)}
+ else if(tab==='iota'){L='IOTA Simple Rules · risiko keganasan';B=io.risk==null?'–':pctR(io.risk);U='';St=io.risk==null?`${io.lab} · pilih tempat pemeriksaan`:`${io.lab} · ${io.risk<0.01?'risiko sangat rendah':io.risk<0.3?'risiko menengah':'risiko tinggi'}`;
+  Sc=scale(['< 1%','1–30%','≥ 30%'],io.risk==null?-1:io.risk<0.01?0:io.risk<0.3?1:2,io.risk==null?null:io.risk<0.01?io.risk/0.01/3:io.risk<0.3?(1+(io.risk-0.01)/0.29)/3:(2+(io.risk-0.3)/0.7)/3)}
+ else if(tab==='puqe'){L='PUQE-24';B=pu.v??'–';U='/ 15';St=pu.v==null?`Kurang ${pu.miss} isian`:'Mual-muntah kehamilan '+PUB[pu.b][2].toLowerCase();
+  Sc=scale(['≤ 6 ringan','7–12 sedang','≥ 13 berat'],pu.b,pu.v==null?null:pu.b===0?(pu.v-2.5)/4/3:pu.b===1?(1+(pu.v-6.5)/6)/3:(2+(pu.v-12.5)/3)/3)}
+ else if(tab==='help'){L='HELP Score';B=he.v??'–';U='/ 60';St=he.v==null?`Kurang ${he.miss} isian`:HLB[he.b][2];
+  Sc=scale(['< 20','20–32','33–60'],he.b,he.v==null?null:he.b===0?(he.v+.5)/20/3:he.b===1?(1+(he.v-19.5)/13)/3:(2+(he.v-32.5)/28)/3)}
+ else if(tab==='imt'){const b=BM,n=b.C.length;L=b.preg?'IMT sebelum hamil':'Indeks Massa Tubuh';B=b.v==null?'–':f1(b.v);U='kg/m²';
+  St=b.v==null?'Isi tinggi dan berat badan':b.C[b.ci][2]+(b.P&&b.P.st!=null?' · kenaikan BB '+['kurang','sesuai','berlebih'][b.P.st]:'');
+  let p=null;if(b.ci>=0){const c=b.C[b.ci],lo=b.ci===0?15:c[0],hi=b.ci===n-1?c[0]+10:c[1];p=(b.ci+Math.max(0,Math.min(1,(b.v-lo)/(hi-lo))))/n}
+  Sc=scale(b.C.map((c,i)=>i===0?'< 18,5':i===n-1?'≥ '+fmt(c[0]):fmt(c[0])),b.ci,p)}
+ else if(tab==='hpl'){const h=HP,ok=h.ga!=null&&h.ga>=0;L='Usia kehamilan hari ini';B=ok?Math.floor(h.ga/7)+'+'+h.ga%7:'–';U='mgg+hr';
+  St=h.edd==null?'Lengkapi isian':'HPL '+fds(h.edd)+(ok?' · '+HCAT[h.cat]:'');
+  const bd=[0,98,196,259,294,322];let si=-1,p=null;if(ok){si=h.ga<98?0:h.ga<196?1:h.ga<259?2:h.ga<294?3:4;p=(si+Math.min(1,(h.ga-bd[si])/(bd[si+1]-bd[si])))/5}
+  Sc=scale(['T I','T II','T III','Aterm','Postterm'],si,p)}
+ else if(tab==='za'){const z=ZBS.za;L='Skor Zatuchni-Andros';B=z.v??'–';U='/ 12';St=z.v==null?`Kurang ${z.miss} isian`:ZAB[z.b][2];
+  Sc=scale(['≤ 3','4','≥ 5'],z.b,z.v==null?null:z.b===0?(z.v+.5)/4/3:z.b===1?1.5/3:(2+Math.min(1,(z.v-4.5)/7.5))/3)}
+ else if(tab==='bishop'){const z=ZBS.bi;L='Skor Bishop';B=z.v??'–';U='/ 13';St=z.v==null?`Kurang ${z.miss} isian`:BIB[z.b][2];
+  Sc=scale(['≤ 6 belum matang','7–8','≥ 9 matang'],z.b,z.v==null?null:z.b===0?(z.v+.5)/7/3:z.b===1?(1+(z.v-6.5)/2)/3:(2+Math.min(1,(z.v-8.5)/4.5))/3)}
+ else if(tab==='meows'){const m=MWR;L='MEOWS';B=m.r+' · '+m.y;U='merah · kuning';St=m.trig?'Memicu: laporkan segera':m.n?'Tidak memicu':'Isi tanda vital';
+  const i=m.trig?2:m.y===1?1:0;Sc=scale(['Normal','1 kuning','Memicu'],m.n||m.r||m.y?i:-1,m.n||m.r||m.y?(i+.5)/3:null)}
+ else if(tab==='kemo'){const k=KCR;L='Dosis Kemo'+(k.r?' · '+k.r.n:'');B=k.bsa?fmt(Math.round(k.bsa*100)/100):'–';U='m²';
+  St=k.r?k.rows.map(x=>`${x.nm} ${x.dose==null?'–':fmt(rmg(x.dose))+' '+x.u}`).join(' · '):k.bsa?'Pilih regimen':'Isi BB dan TB';Sc=''}
+ else if(tab==='hellp'){const h=HPR;L='Klasifikasi HELLP';B=h.mc?'Kelas '+h.mc:'–';U=h.mc?'Mississippi':'';St='Tennessee: '+(h.tn===3?'lengkap':h.tn?`parsial (${h.tn}/3)`:'tidak memenuhi')+(h.mc?'':h.P!=null&&h.P>150?' · trombosit > 150rb':'');
+  Sc=scale(['Kelas 3','Kelas 2','Kelas 1'],h.mc?3-h.mc:-1,h.P==null?null:Math.max(0,Math.min(1,(150-h.P)/150)))}
+ else if(tab==='gtn'){const g=GTR;L='Skor Prognostik GTN';B=g.lab;U='';St=g.v==null?`Kurang ${g.miss} isian`:GTB[g.b][2]+(g.hb&&g.b<2?' · metastasis hati/otak':'');
+  Sc=scale(['≤ 6 rendah','7–12 tinggi','≥ 13 ultra'],g.b,g.v==null?null:g.b===0?(g.v+.5)/7/3:g.b===1?(1+(g.v-6.5)/6)/3:(2+Math.min(1,(g.v-12.5)/12))/3)}
+ else if(tab==='figo'){const f=FGR,o=S.fgO;L='Stadium FIGO'+(o!=null?' · '+FGN[o]:'');B=f.st||'–';U='';St=f.st?f.d:f.msg;const r=f.st?['I','II','III','IV'].indexOf(f.st.match(/^(IV|III|II|I)/)[0]):-1;
+  Sc=scale(['I','II','III','IV'],r,r<0?null:(r+.5)/4)}
+ else if(tab==='kspr'){const k=KPR;L='Skor Poedji Rochjati';B=k.v;U='';St=KSB[k.b][2]+(k.ag?' · rujuk segera':'');
+  Sc=scale(['KRR 2','KRT 6–10','KRST ≥ 12'],k.b,k.b===0?.5/3:k.b===1?(1+(k.v-4)/8)/3:(2+Math.min(1,(k.v-10)/16))/3)}
+ else if(tab==='mec'){const i=S.kbI||0,r=MEC[i];L='Roda MEC · '+r[0];B=i+1;U='/ '+MEC.length;St=r[2];Sc=MM.map((m,j)=>{const v=r[3+j],k=kmax(v);const t=String(v).includes('·')?String(v).split('·').join('<small>·</small>'):/;/.test(v)?kshort(v):v;return `<div><b class="${k?'k'+k:''}">${t}</b><span>${m[0]}</span></div>`}).join('')}
+ else if(tab==='popq'){L='Stadium POP-Q';B=q.st==null?'–':QSTG[q.st].replace('Stadium ','');U='';St=q.st==null?(q.miss?`Kurang ${q.miss} isian`:'Isi tvl > 0'):q.dx;
+  Sc=scale(['0','I','II','III','IV'],q.st==null?-1:q.st,q.st==null?null:(q.st+.5)/5)}
+ else{const v=rm.v;L='Risk of Malignancy Index';B=v==null?'–':fmt(Math.round(v*10)/10);U='';St=v==null?'Isi status menopause dan CA-125':v>=200?'≥ 200 · risiko tinggi':'< 200 · risiko rendah';
+  Sc=scale(['< 200','≥ 200'],v==null?-1:v>=200?1:0,v==null?null:Math.min(1,v/400))}
+ $('tL').textContent=L;$('tB').textContent=B;$('tU').textContent=U;$('tS').textContent=St;$('tSc').innerHTML=Sc;$('tSc').classList.toggle('kbx',tab==='mec');$('kbS').hidden=tab!=='mec';
+}
+const sgn=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
+$('qGrid').innerHTML=QP.map(([k,r])=>`<div class="qc${['gh','pb'].includes(k)?' opt':''}" id="qc-${k}"><label for="q-${k}">${k}<small>${['gh','pb'].includes(k)?'opsional':r}</small></label><input id="q-${k}" data-q="${k}" type="number" step="0.5" placeholder="${k==='tvl'?'mis. 9':k==='gh'||k==='pb'?'–':'cm'}" aria-label="Titik ${k}, cm"><div class="qst"><button type="button" data-qs="${k}" data-d="-0.5" aria-label="${k} kurangi 0,5">−</button><button type="button" data-qs="${k}" data-d="0.5" aria-label="${k} tambah 0,5">+</button></div></div>`).join('');
+QP.forEach(([k])=>$('q-'+k).value=S['q'+k]);$('qHyst').checked=!!S.qHyst;
+const QDEF={Aa:-3,Ba:-3,C:-6,gh:3,pb:3,tvl:9,Ap:-3,Bp:-3,D:-8};
+function renderQ(q){
+ $('qc-D').classList.toggle('off',!!S.qHyst);$('q-D').disabled=!!S.qHyst;
+ $('qN').textContent=q.st==null?(q.miss?'kurang '+q.miss:'–'):QSTG[q.st];
+ $('qWarn').hidden=!q.warn.length;$('qWarn').textContent=q.warn.length?'Periksa: '+q.warn.join('; ')+'.':'';
+ const V=q.V,R=['0','I','II','III','IV'],cm=[[S.qHyst?'Prolaps puncak vagina':'Prolaps uteri','Apikal (C, D)',['C','D'],'gC'],['Sistokel','Anterior (Aa, Ba)',['Aa','Ba'],'gA'],['Rektokel','Posterior (Ap, Bp)',['Ap','Bp'],'gP']];
+ $('qSum').innerHTML='<tr><th>Diagnosis per kompartemen</th><th class="n">Titik terendah</th><th class="n">Grade</th></tr>'+cm.map(([n,c,ks,gk])=>{const vs=ks.map(k=>V[k]).filter(v=>v!=null);const m=vs.length?Math.max(...vs):null;const g=q[gk];
+  return `<tr class="${g?'me':''}"><td>${n}<br><small style="color:var(--mute)">${c}</small></td><td class="n">${m==null?'–':sgn(m)+' cm'}</td><td class="n">${g==null?'–':R[g]}</td></tr>`}).join('');
+ $('qDx').textContent=q.st==null?'–':q.dx;
+ $('qInt').textContent=q.st==null?(q.miss?`Lengkapi titik Aa, Ba, C, Ap, Bp, tvl${S.qHyst?'':', D'} (kurang ${q.miss}).`:'Isi tvl lebih dari 0.'):q.st===0?'POP-Q stadium 0.':`POP-Q stadium ${QSTG[q.st].replace('Stadium ','')}: titik paling distal ${q.lead.join(', ')} di ${sgn(q.mx)} cm (${q.mx>0?'di bawah':q.mx<0?'di atas':'setinggi'} himen).`;
+ hl('qIt',q.st==null?-1:q.st);
+}
+const hl=(id,i)=>[...$(id).rows].forEach((tr,k)=>tr.classList.toggle('me',k===i));
+function render(){
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.f]===+b.dataset.v)));
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(!!S[b.dataset.t])));
+ document.querySelectorAll('[data-c]').forEach(c=>c.checked=!!S[c.dataset.c]);
+ G.forEach((g,gi)=>{$('g'+gi).textContent=g.rows.reduce((x,r)=>x+pts(r[0]),0)+' poin';if(g.fim)$('h-'+g.fim).hidden=!(S[g.fim]&&!S[g.d])});
+ const r=calcR(),si=stageOf(r.tot);
+ $('rSum').innerHTML=`<tr><td>Lesi endometriosis (peritoneum + ovarium)</td><td class="n">${r.les}</td></tr><tr><td>Adhesi ovarium dan tuba</td><td class="n">${r.adh}</td></tr><tr><td>Obliterasi kavum Douglas</td><td class="n">${r.cds}</td></tr><tr class="tot"><td>Total · ${si<0?'tanpa stadium':STAGES[si][2]}</td><td class="n">${r.tot}</td></tr>`;
+ const e=calcE(r),d=v=>v==null?'–':v;
+ $('eh').textContent=e.h==null?'–':e.h+' poin';$('elf').textContent=e.lf==null?'–':'LF '+e.lf+' → '+e.lfp+' poin';
+ $('eSum').innerHTML=`<tr><td>Faktor riwayat (usia, infertilitas, kehamilan)</td><td class="n">${d(e.h)}</td></tr><tr><td>Skor LF ${e.lf==null?'':'('+e.lf+')'}</td><td class="n">${d(e.lfp)}</td></tr><tr><td>Skor lesi AFS (${r.les}) ${r.les<16?'< 16':'≥ 16'}</td><td class="n">${e.lp}</td></tr><tr><td>Skor total AFS (${r.tot}) ${r.tot<71?'< 71':'≥ 71'}</td><td class="n">${e.tp}</td></tr><tr class="tot"><td>EFI</td><td class="n">${e.efi==null?'–':e.efi+' / 10'}</td></tr>`;
+ const pg=prOf(e.efi);$('pB').textContent=pg?pg[2]+'%':'–';
+ $('pS').textContent=pg?`EFI ${e.efi} (kelompok ${pg[0]}–${pg[1]}) · IK 95% ${pg[3]}–${pg[4]}% · dalam 36 bulan`:`Lengkapi isian EFI (kurang ${e.miss}) untuk melihat estimasi.`;
+ $('pRows').innerHTML=PR.map(p=>`<div class="prow${pg===p?' me':''}"><span>EFI ${p[0]}–${p[1]}</span><div class="tr" aria-hidden="true"><div class="fl" style="width:${p[2]}%"></div><div class="ci" style="left:${p[3]}%;width:${p[4]-p[3]}%"></div></div><span class="v">${p[2]}%</span></div>`).join('');
+ const pa=calcPAI();$('paN').textContent=fmt(pa.part)+' poin';
+ $('paiSum').innerHTML=PAI.map(f=>`<tr><td>${f.t}${S[f.id]==null?'':': '+f.opts[S[f.id]]}</td><td class="n">${S[f.id]==null?'–':fmt(f.pts[S[f.id]])}</td></tr>`).join('')+`<tr class="tot"><td>PAI</td><td class="n">${pa.v==null?'kurang '+pa.miss:fmt(pa.v)+' / 9'}</td></tr>`;
+ const ch=calcCh();$('chN').textContent=ch.part+' poin';
+ $('chInt').textContent=ch.v==null?`Lengkapi 9 butir (kurang ${ch.miss}).`:`Skor ${ch.v} dari 18: ${CHB[ch.b][2]}. Perkiraan perdarahan intraoperatif median ${['400','1.200','4.000'][ch.b]} mL.`;hl('chIt',ch.b);
+ const io=calcIota();$('iBn').textContent=io.b.length+' dipilih';$('iMn').textContent=io.m.length+' dipilih';
+ $('iV').textContent=io.lab;$('iVs').textContent=io.res===1?(io.b.length?' — fitur B dan M sama-sama ada':' — belum ada fitur yang dipilih'):io.res===0?' — hanya fitur B ('+io.b.join(', ')+')':' — hanya fitur M ('+io.m.join(', ')+')';
+ const rm=calcRMI();$('rmUn').textContent=rm.n+' temuan';
+ $('rmSum').innerHTML=`<tr><td>U (skor USG: ${rm.n} temuan)</td><td class="n">${rm.U}</td></tr><tr><td>M (${S.rMen==null?'status menopause belum diisi':S.rMen?'pascamenopause':'premenopause'})</td><td class="n">${S.rMen==null?'–':rm.M}</td></tr><tr><td>CA-125 (U/mL)</td><td class="n">${isFinite(rm.ca)?fmt(rm.ca):'–'}</td></tr><tr class="tot"><td>RMI = U × M × CA-125</td><td class="n">${rm.v==null?'–':fmt(Math.round(rm.v*10)/10)}</td></tr>`;
+ $('rInt').textContent=si<0?'Belum ada temuan yang diisi.':`Total ${r.tot} poin: ${STAGES[si][2]}.`;hl('rIt',si);
+ const pk=paiRow(pa.v);$('paRows').innerHTML=PAIT.map((r,i)=>`<tr class="${i===pk?'me':''}"><td>&gt; ${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('');
+ $('paInt').textContent=pa.v==null?`Lengkapi kelima parameter (kurang ${pa.miss}).`:pk<0?`PAI ${fmt(pa.v)}: di bawah baris pertama tabel (skor > 0 = probabilitas invasi 5%). Probabilitas invasi rendah.`:`PAI ${fmt(pa.v)} (baris > ${PAIT[pk][0]}): probabilitas invasi plasenta ${pc(PAIT[pk][2])}. Pada batas ini sensitivitas ${pc(PAIT[pk][3])}, spesifisitas ${pc(PAIT[pk][4])}, NPP ${pc(PAIT[pk][5])}, NPN ${pc(PAIT[pk][6])}.`;
+ $('iR').textContent=io.risk==null?'–':pctR(io.risk);
+ $('iRs').textContent=io.risk==null?'Pilih tempat pemeriksaan untuk menghitung risiko keganasan.':`risiko keganasan (IOTA Simple Rules Risk) · ${S.iOnc?'pusat onkologi':'bukan pusat onkologi'}`;
+ hl('iRt',io.risk==null?-1:io.risk<0.01?0:io.risk<0.3?1:2);
+ $('rmInt').textContent=rm.v==null?'Isi status menopause dan CA-125.':`RMI = ${rm.U} × ${rm.M} × ${fmt(rm.ca)} = ${fmt(Math.round(rm.v*10)/10)}: risiko keganasan ${rm.v>=200?'tinggi (≥ 200)':'rendah (< 200)'}.`;
+ hl('rmIt',rm.v==null?-1:rm.v>=200?1:0);
+ const pu=calcSum(PU,PUB),he=calcSum(HLQ,HLB);
+ $('puN').textContent=pu.part+' poin';$('hlN').textContent=he.part+' poin';
+ $('puInt').textContent=pu.v==null?`Jawab ketiga pertanyaan (kurang ${pu.miss}).`:`PUQE-24 = ${pu.v}: mual-muntah kehamilan ${PUB[pu.b][2].toLowerCase()}.`;hl('puIt',pu.b);
+ $('hlInt').textContent=he.v==null?`Jawab 12 pertanyaan (kurang ${he.miss}).`:`HELP = ${he.v} dari 60: ${HLB[he.b][2]}.`;hl('hlIt',he.b);
+ const za=calcSum(ZA,ZAB),bi=calcSum(BI,BIB);ZBS={za,bi};
+ $('zaN').textContent=za.part+' poin';$('biN').textContent=bi.part+' poin';
+ $('zaInt').textContent=za.v==null?`Lengkapi 6 parameter (kurang ${za.miss}).`:`Skor ${za.v} dari 12: ${ZAB[za.b][2].toLowerCase()}.`;hl('zaIt',za.b);
+ $('biInt').textContent=bi.v==null?`Lengkapi 5 komponen (kurang ${bi.miss}).`:`Skor Bishop ${bi.v} dari 13: ${BIB[bi.b][2].toLowerCase()}.`;hl('biIt',bi.b);
+ const mw=MWR=calcMW();Object.keys(mw.z).forEach(k=>{const e=$('z-'+k),v=mw.z[k];e.textContent=v==null?'–':ZN[v];e.className='zn'+(v===1?' y':v===2?' r':'')});
+ $('mwN').textContent=mw.n+' / 6 diisi';
+ $('mwInt').textContent=!mw.n&&!mw.r&&!mw.y?'Isi tanda vital untuk menilai MEOWS.':(mw.trig?'MEMICU: ':'Tidak memicu: ')+`${mw.r} parameter merah, ${mw.y} parameter kuning.`+(mw.trig?' Segera laporkan untuk evaluasi medis.':mw.n<6?` Lengkapi tanda vital (${mw.n} dari 6 diisi).`:'');hl('mwIt',mw.trig?1:0);
+ {const k=KCR=calcKC();$('kcN').textContent=k.n+' / 4 diisi';const hasC=!!(k.r&&k.r.d.some(d=>d[1]==='auc'));$('kcAw').hidden=!hasC;
+  if(hasC&&S.kcAu==null)document.querySelectorAll('[data-f="kcAu"]').forEach(b=>b.setAttribute('aria-pressed',String([4,5,6][+b.dataset.v]===k.auc)));
+  const parts=[];if(k.bsa)parts.push(`LPT ${fmt(Math.round(k.bsa*100)/100)} m² (${S.kcF===1?'DuBois':'Mosteller'})`);if(k.crcl!=null)parts.push(`CrCl ${Math.round(k.crcl)} mL/menit`+(k.crcl>125?' (GFR dibatasi 125)':''));
+  $('kcInt').textContent=(parts.length?parts.join(' · ')+'.':'Isi berat dan tinggi badan.')+(k.r?` Regimen: ${k.r.n}, ${k.r.s.charAt(0).toLowerCase()+k.r.s.slice(1)}`+(k.red<1?`, dosis ${Math.round(k.red*100)}%.`:'.'):' Pilih regimen.');
+  $('kcT').innerHTML=k.r?`<tr><th>Obat · jadwal</th><th>Dosis</th></tr>`+k.rows.map(x=>`<tr><td>${x.nm}<br><small>${x.f} · ${x.sch}</small></td><td style="white-space:nowrap"><b>${x.dose==null?'–':fmt(rmg(x.dose))+' '+x.u}</b>${x.cap?`<br><small>maks ${x.mx} mg</small>`:''}</td></tr>`).join(''):''}
+ {const h=HPR=calcHP();$('hpN').textContent=h.n+' / 4 diisi';
+  const ten=h.tn===3?'lengkap':h.tn?'parsial':'tidak memenuhi';
+  $('hpInt').textContent=!h.n&&!S.hpH?'Isi hasil laboratorium.':`Tennessee: ${ten} (${h.tn}/3 kriteria: ${[h.tH?'hemolisis':'',h.tA?'AST ≥ 70':'',h.tP?'trombosit ≤ 100rb':''].filter(Boolean).join(', ')||'tidak ada'}). Mississippi: `+(h.mc?`kelas ${h.mc}.`:h.P==null?'isi trombosit.':h.P>150?'trombosit > 150rb, bukan HELLP.':h.mmiss);
+  hl('hpT',h.tn===3?0:h.tn?1:-1);hl('hpM',h.mc?h.mc-1:-1)}
+ {const g=GTR=calcSum(GT,GTB);g.st=S.gtS==null?null:GTS[S.gtS];g.hb=S.gt6===3;g.lab=(g.st||'?')+':'+(g.v??'–');
+  $('gtN').textContent=g.miss?`${g.part} · kurang ${g.miss}`:g.v;
+  $('gtInt').textContent=g.v==null?`Lengkapi ${g.miss} faktor lagi (skor sementara ${g.part}).`:`FIGO ${g.lab}: ${GTB[g.b][2].toLowerCase()}.`+(g.hb&&g.b<2?' Ada metastasis hati/otak: perlakukan sebagai ultra-high risk.':'')+(g.st?'':' Pilih stadium anatomi untuk notasi lengkap.');
+  hl('gtIt',g.v==null?-1:g.hb?2:g.b)}
+ {const f=FGR=calcFG(),o=S.fgO;document.querySelectorAll('[data-fg]').forEach(g=>g.hidden=String(o)!==g.dataset.fg);
+  $('fgCbW').hidden=!(S.fgC!=null&&/^IIIC/.test(FC[S.fgC][1]));$('fgEx').hidden=S.fgE!=null&&S.fgE>4;
+  const gi=o??0;[1,2,3,4].forEach(n=>$('fgI'+n).textContent=FGI[gi][n-1]);
+  $('fgInt').textContent=f.st?`Stadium ${f.st}${o!=null?' ('+FGN[o].toLowerCase()+')':''}: ${f.d}.`+(f.msg?' '+f.msg:''):f.msg;
+  hl('fgIt',f.st?['I','II','III','IV'].indexOf(f.st.match(/^(IV|III|II|I)/)[0]):-1)}
+ {const k=KPR=calcKS();k.g.forEach((x,i)=>$('kpg'+i).textContent=x?'+'+x:'0');
+  $('kpInt').textContent=`Skor ${k.v}: ${KSB[k.b][2]}.`+(k.ag?' Ada faktor gawat darurat obstetri: rujuk segera ke rumah sakit.':k.n?` ${k.n} faktor risiko tercentang.`:' Belum ada faktor risiko yang dicentang.');hl('kpIt',k.b)}
+ {const r=MEC[S.kbI||0]||MEC[0];$('kbT').textContent=r[2];$('kbGrp').textContent='Kelompok: '+r[0];if($('kbSel').value!=String(S.kbI||0))$('kbSel').value=String(S.kbI||0);$('kbW').setAttribute('aria-valuetext',r[2]);
+  $('kbG').innerHTML=MM.map((m,i)=>{const v=r[3+i],k=kmax(v);return `<div class="kbr"><span>${m[0]}<small>${m[1]}</small></span><span class="kc${k?' k'+k:''}">${kfull(v)}</span></div>`}).join('');
+  const ok=MM.filter((m,i)=>{const k=kmax(r[3+i]);return k&&k<=2}).map(m=>m[0]),no=MM.filter((m,i)=>kmax(r[3+i])>=3).map(m=>m[0]);
+  $('kbInt').textContent=`${r[2]}. Dapat dipakai (kategori 1–2): ${ok.length?ok.join(', '):'tidak ada'}. Tidak dianjurkan/jangan (kategori 3–4, setidaknya pada inisiasi): ${no.length?no.join(', '):'tidak ada'}.`}
+ const q=calcQ();renderQ(q);
+ renderBH();tile(r,e,pa,ch,io,rm,q,pu,he);save();
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-f]');if(b){S[b.dataset.f]=+b.dataset.v;render();return}
+ const t=ev.target.closest('[data-t]');if(t){S[t.dataset.t]=!S[t.dataset.t];render();return}
+});
+document.addEventListener('change',ev=>{const c=ev.target.closest('[data-c]');if(c){S[c.dataset.c]=c.checked;render()}});
+document.addEventListener('input',ev=>{const i=ev.target.closest('[data-q]');if(i){S['q'+i.dataset.q]=i.value;render()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-qs]');if(!b)return;const k=b.dataset.qs;const cur=parseFloat(String(S['q'+k]).replace(',','.'));
+ const v=(isFinite(cur)?cur:QDEF[k])+(isFinite(cur)?+b.dataset.d:0);S['q'+k]=String(Math.round(v*2)/2);$('q-'+k).value=S['q'+k];render()});
+$('qHyst').addEventListener('change',ev=>{S.qHyst=ev.target.checked;render()});
+$('rmCA').addEventListener('input',ev=>{S.rCA=ev.target.value;render()});
+$('rmCA').value=S.rCA;
+
+{const N=MEC.length,ST=360/N,CX=180,CY=760,R0=432,R1=700,RL=530;const W=$('kbW');
+ const pol=(r,a)=>{const t=(a-90)*Math.PI/180;return[CX+r*Math.cos(t),CY+r*Math.sin(t)]};
+ const GR=[...new Set(MEC.map(r=>r[0]))];
+ let h='<g id="kbDisc">';
+ MEC.forEach((r,i)=>{const a=i*ST,a0=a-ST/2,a1=a+ST/2;const p=[pol(R0,a0),pol(R1,a0),pol(R1,a1),pol(R0,a1)];
+  h+=`<path d="M${p[0]} L${p[1]} A${R1} ${R1} 0 0 1 ${p[2]} L${p[3]} A${R0} ${R0} 0 0 0 ${p[0]}Z" style="fill:${GR.indexOf(r[0])%2?'var(--plsoft)':'var(--card)'};stroke:var(--line);stroke-width:.6"/>`;
+  const[tx,ty]=pol(RL,a);h+=`<text x="${tx}" y="${ty}" transform="rotate(${a-90} ${tx} ${ty})" font-size="11.5" font-weight="700" style="fill:var(--ink)" dominant-baseline="middle" font-family="Plus Jakarta Sans,system-ui,sans-serif">${r[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
+  for(let m=0;m<7;m++){const rr=R0+8+ (6-m)*12;const[cx,cy]=pol(rr,a);const v=r[3+m],k=kmax(v);
+   h+=`<g transform="rotate(${a} ${cx} ${cy})"><rect x="${cx-11}" y="${cy-5.5}" width="22" height="11" rx="3" class="kr${k}"/><text x="${cx}" y="${cy+.5}" font-size="7.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" class="kt${k}" font-family="Plus Jakarta Sans,system-ui,sans-serif">${kshort(v)}</text></g>`}});
+ h+='</g>';
+ const wy0=CY-R1-2,wy1=CY-R0+4;h+=`<rect x="${CX-17}" y="${wy0}" width="34" height="${wy1-wy0}" rx="6" style="fill:none;stroke:var(--ac);stroke-width:2.5"/><path d="M${CX-8} ${wy0-12} L${CX+8} ${wy0-12} L${CX} ${wy0-2}Z" style="fill:var(--ac)"/>`;
+ W.innerHTML=h;const D=$('kbDisc');
+ $('kbSel').innerHTML=GR.map(g=>`<optgroup label="${g}">${MEC.map((r,i)=>r[0]===g?`<option value="${i}">${r[2]}</option>`:'').join('')}</optgroup>`).join('');
+ let A=-(S.kbI||0)*ST;
+ const setA=(a,drag)=>{A=a;D.classList.toggle('drag',!!drag);D.setAttribute('transform',`rotate(${A} ${CX} ${CY})`)};
+ const idx=()=>((Math.round(-A/ST)%N)+N)%N;
+ const go=i=>{const cur=idx();let d=((i-cur)%N+N)%N;if(d>N/2)d-=N;setA(Math.round(-A/ST)*-ST-d*ST);S.kbI=i;render()};
+ const ang=e=>{const b=W.getBoundingClientRect(),sc=b.width/360;return Math.atan2(e.clientY-(b.top+CY*sc),e.clientX-(b.left+CX*sc))*180/Math.PI};
+ let dg=null;
+ W.addEventListener('pointerdown',e=>{dg={a0:ang(e),A0:A};W.setPointerCapture(e.pointerId);setA(A,1)});
+ W.addEventListener('pointermove',e=>{if(!dg)return;let d=ang(e)-dg.a0;if(d>180)d-=360;if(d<-180)d+=360;setA(dg.A0+d,1);const i=idx();if(i!==S.kbI){S.kbI=i;render()}});
+ const end=()=>{if(!dg)return;dg=null;setA(Math.round(A/ST)*ST);S.kbI=idx();render()};
+ W.addEventListener('pointerup',end);W.addEventListener('pointercancel',end);
+ W.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){go((idx()+1)%N);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){go((idx()-1+N)%N);e.preventDefault()}});
+ $('kbPrev').onclick=()=>go((idx()-1+N)%N);$('kbNext').onclick=()=>go((idx()+1)%N);
+ $('kbSel').onchange=e=>go(+e.target.value);
+ const Q=$('kbQ'),RS=$('kbR');const nrm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ Q.addEventListener('input',()=>{const q=nrm(Q.value.trim());if(!q){RS.hidden=true;return}const ws=q.split(/\s+/);const hit=MEC.map((r,i)=>[r,i]).filter(([r])=>{const t=nrm(r[0]+' '+r[1]+' '+r[2]);return ws.every(w=>t.includes(w))}).slice(0,30);
+  RS.innerHTML=hit.length?hit.map(([r,i])=>`<button type="button" data-kb="${i}">${r[2]}<small>${r[0]}</small></button>`).join(''):'<p>Tidak ditemukan.</p>';RS.hidden=false});
+ RS.addEventListener('click',e=>{const b=e.target.closest('[data-kb]');if(!b)return;go(+b.dataset.kb);Q.value='';RS.hidden=true;Q.blur()});
+ document.addEventListener('click',e=>{if(!e.target.closest('#kbS'))RS.hidden=true});
+ setA(A);
+}
+document.querySelectorAll('[data-n]').forEach(i=>i.value=S[i.dataset.n]??'');
+document.addEventListener('input',ev=>{const i=ev.target.closest('[data-n]');if(i){S[i.dataset.n]=i.value;render()}});
+
+['s-rasrm','s-efi','s-pai','s-chong','s-puqe','s-help','s-imt','s-hpl','s-za','s-bishop','s-hellp','s-iota','s-rmi','s-figo','s-gtn','s-kemo','s-popq','s-meows','s-kspr','s-mec'].forEach(id=>{const w=document.createElement('div');w.className='acts';
+ w.innerHTML=`<button class="btn ghost" type="button" data-reset>Reset semua isian</button>`;$(id).appendChild(w)});
+let armT;
+document.addEventListener('click',ev=>{
+ const rb=ev.target.closest('[data-reset]');
+ if(rb){if(rb.classList.contains('armed')){S=blank();$('rmCA').value='';document.querySelectorAll('[data-n]').forEach(i=>i.value='');QP.forEach(([k])=>$('q-'+k).value='');$('qHyst').checked=false;render();document.querySelectorAll('[data-reset]').forEach(x=>{x.classList.remove('armed');x.textContent='Reset semua isian'});clearTimeout(armT)}else{rb.classList.add('armed');rb.textContent='Ketuk lagi untuk reset';armT=setTimeout(()=>{rb.classList.remove('armed');rb.textContent='Reset semua isian'},3000)}return}
+});
+const TABS=['rasrm','efi','pai','chong','puqe','help','imt','hpl','za','bishop','hellp','iota','rmi','figo','gtn','kemo','popq','meows','kspr','mec'];
+const GRP={fer:['rasrm','efi'],fm:['pai','chong','puqe','help','imt','hpl','za','bishop','hellp'],onk:['iota','rmi','figo','gtn','kemo'],uro:['popq'],obsos:['meows','kspr'],kb:['mec']};
+const lastIn={};try{Object.assign(lastIn,JSON.parse(localStorage.getItem(KEY+'.last')||'{}'))}catch(e){}
+function route(){const h=(location.hash||'#rasrm').slice(1);tab=TABS.includes(h)?h:'rasrm';
+ const g=Object.keys(GRP).find(k=>GRP[k].includes(tab));lastIn[g]=tab;try{localStorage.setItem(KEY+'.last',JSON.stringify(lastIn))}catch(e){}
+ TABS.forEach(t=>$('s-'+t).hidden=t!==tab);
+ document.querySelectorAll('#grp a').forEach(a=>{const on=a.dataset.g===g;a.setAttribute('aria-current',String(on));a.href='#'+(lastIn[a.dataset.g]||GRP[a.dataset.g][0]);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+ document.querySelectorAll('#nav a').forEach(a=>{a.hidden=a.dataset.in!==g;if(a.dataset.tab===tab){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+ render()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();
+}
+</script>
+<script>
+/* v3.3: menu cari kalkulator, header ringkas saat menggulir, buka kalkulator terakhir */
+(()=>{
+const $=id=>document.getElementById(id),KEY='skorEndo.v1';
+const GN={fer:'Fertilitas',fm:'Fetomaternal',onk:'Onkologi',uro:'Uroginekologi',obsos:'Obstetri sosial',kb:'Keluarga berencana'};
+const GA={fer:'FER',fm:'FETO',onk:'ONKO',uro:'URO',obsos:'OBSOS',kb:'KB'};
+const ORD={fer:['rasrm','efi'],fm:['pai','chong','puqe','help','imt','hpl','za','bishop','hellp'],onk:['iota','rmi','figo','gtn','kemo'],uro:['popq'],obsos:['meows','kspr'],kb:['mec']};
+const D={rasrm:['Klasifikasi rASRM','Stadium endometriosis dari laparoskopi','endometriosis afs asrm'],
+efi:['Endometriosis Fertility Index','Peluang hamil alami pasca-operasi','efi infertilitas endometriosis'],
+pai:['Placenta Accreta Index','Probabilitas invasi plasenta dari USG','akreta plasenta pas previa sc'],
+chong:['Skor USG akreta (Chong)','Perkiraan derajat akreta dan perdarahan','akreta plasenta inkreta perkreta zhao'],
+puqe:['PUQE-24','Derajat mual-muntah kehamilan','hiperemesis mual muntah emesis'],
+help:['HELP Score','Beratnya hiperemesis gravidarum','hiperemesis mual muntah'],
+imt:['Indeks Massa Tubuh','IMT dan target kenaikan berat badan hamil','bmi berat badan iom obesitas'],
+hpl:['Usia Kehamilan & HPL','Taksiran persalinan dari HPHT, USG, atau konsepsi','uk hpht hpl naegele usg taksiran persalinan'],
+za:['Skor Zatuchni-Andros','Prognosis persalinan bokong pervaginam','sungsang bokong breech'],
+bishop:['Skor Bishop','Kematangan serviks sebelum induksi','induksi serviks pelvic score'],
+hellp:['Klasifikasi HELLP','Tennessee dan Mississippi','preeklamsia hemolisis trombosit sgot ldh'],
+iota:['IOTA Simple Rules','Risiko keganasan massa adneksa','tumor kista ovarium adneksa usg'],
+rmi:['Risk of Malignancy Index','U × M × CA-125','tumor ovarium ca125 ca-125'],
+figo:['Stadium FIGO','Serviks, endometrium, ovarium','kanker staging serviks endometrium ovarium'],
+gtn:['Skor Prognostik GTN','Stadium dan skor WHO/FIGO','mola trofoblas koriokarsinoma hcg'],
+kemo:['Dosis Kemoterapi','LPT, CrCl, karboplatin, paklitaksel, EMA-CO','kemo karboplatin paklitaksel calvert auc bsa ema-co'],
+popq:['POP-Q','Derajat prolaps organ panggul','prolaps sistokel rektokel uteri'],
+meows:['MEOWS','Peringatan dini perburukan ibu','early warning vital sign nifas'],
+kspr:['Skor Poedji Rochjati (KSPR)','Skrining risiko kehamilan','kspr risiko tinggi rujukan antenatal'],
+mec:['Roda MEC (KB)','Kelayakan medis kontrasepsi WHO','kontrasepsi kb mec pil suntik iud implan akdr']};
+const G=t=>Object.keys(ORD).find(g=>ORD[g].includes(t));
+const cur=()=>(location.hash||'#').slice(1);
+/* buka kalkulator terakhir saat aplikasi dibuka tanpa alamat */
+let rec=[];try{rec=JSON.parse(localStorage.getItem(KEY+'.recent')||'[]').filter(t=>D[t])}catch(e){}
+if(!location.hash&&rec[0]&&rec[0]!=='rasrm')location.replace('#'+rec[0]);
+function note(){const t=cur();if(!D[t])return;rec=[t,...rec.filter(x=>x!==t)].slice(0,4);try{localStorage.setItem(KEY+'.recent',JSON.stringify(rec))}catch(e){}}
+note();addEventListener('hashchange',note);
+/* menu */
+const sh=$('sheet'),q=$('shQ'),B=$('shB'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const item=t=>`<a class="sh-it" href="#${t}"${t===cur()?' aria-current="page"':''}><div><strong>${D[t][0]}</strong><small>${D[t][1]}</small></div><i>${GA[G(t)]}</i></a>`;
+function draw(){const s=norm(q.value.trim());let o='';
+ if(!s){const r=rec.filter(t=>t!==cur()).slice(0,3);if(r.length)o+=`<div class="sh-g">Terakhir dipakai</div><div class="sh-rec">${r.map(t=>`<a href="#${t}">${D[t][0]}</a>`).join('')}</div>`;
+  for(const g in ORD)o+=`<div class="sh-g"><b>${GA[g]}</b> · ${GN[g]}</div>`+ORD[g].map(item).join('')}
+ else{const w=s.split(/\s+/),hit=Object.keys(D).filter(t=>{const x=norm(t+' '+D[t].join(' ')+' '+GN[G(t)]+' '+GA[G(t)]);return w.every(k=>x.includes(k))});
+  o=hit.length?hit.map(item).join(''):`<p class="sh-none">Tidak ada kalkulator untuk “${q.value.replace(/[<&]/g,'')}”.</p>`}
+ B.innerHTML=o}
+let back=false;
+function open(){q.value='';draw();sh.hidden=false;document.body.style.overflow='hidden';history.pushState({sheet:1},'');back=true;setTimeout(()=>B.scrollTop=0)}
+function close(nav){if(sh.hidden)return;sh.hidden=true;document.body.style.overflow='';if(back&&!nav){back=false;history.back()}back=false}
+$('mBtn').onclick=open;$('shX').onclick=()=>close();
+q.addEventListener('input',draw);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=B.querySelector('a');if(a)a.click()}});
+B.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const h=a.getAttribute('href');sh.hidden=true;document.body.style.overflow='';
+ if(back){back=false;history.replaceState(null,'',h);dispatchEvent(new HashChangeEvent('hashchange'))}else location.hash=h});
+addEventListener('popstate',()=>{if(!sh.hidden){back=false;close(true)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+/* tentang & hubungi kami */
+const ab=$('about');let abk=false;
+function abOpen(){close();ab.hidden=false;document.body.style.overflow='hidden';history.pushState({about:1},'');abk=true;setTimeout(()=>$('abB').scrollTop=0)}
+function abClose(nav){if(ab.hidden)return;ab.hidden=true;document.body.style.overflow='';if(abk&&!nav){abk=false;history.back()}abk=false}
+$('aBtn').onclick=abOpen;$('abX').onclick=()=>abClose();
+addEventListener('popstate',()=>{if(!ab.hidden){abk=false;abClose(true)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')abClose()});
+/* header ringkas: sembunyikan judul dan grup saat menggulir ke bawah */
+const hd=document.querySelector('header'),hr=document.querySelector('.hrow'),gn=$('grp');
+const setH=()=>hd.style.setProperty('--hidH',(gn.getBoundingClientRect().bottom-hd.getBoundingClientRect().top)+'px');
+let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY;
+ if(y<60)hd.classList.remove('hid');else if(y>y0+8){setH();hd.classList.add('hid')}else if(y<y0-8)hd.classList.remove('hid');
+ if(Math.abs(y-y0)>8||y<60)y0=y},{passive:true});
+addEventListener('hashchange',()=>hd.classList.remove('hid'));
+document.addEventListener('focusin',e=>{if(hd.contains(e.target))hd.classList.remove('hid')});
+/* tanda geser di deret kalkulator */
+const sn=$('nav');const fade=()=>{const m=sn.scrollWidth-sn.clientWidth;sn.classList.toggle('fl',sn.scrollLeft>4);sn.classList.toggle('fr',m-sn.scrollLeft>4)};
+sn.addEventListener('scroll',fade,{passive:true});addEventListener('resize',fade);addEventListener('hashchange',()=>setTimeout(fade,0));setTimeout(fade,0);
+})();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
